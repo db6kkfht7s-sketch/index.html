@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Innovation Lab — Mix, Build & Pack</title>
+  <style>
+    :root {
+      --bg-deep: #05070f;
+      --bg-panel: rgba(12, 18, 34, 0.92);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --cyan: #22d3ee;
+      --violet: #a78bfa;
+      --pink: #f472b6;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(167, 139, 250, 0.17), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(244, 114, 182, 0.13), transparent 44%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 44px;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet), var(--pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.24rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fff, #bae6fd, #ddd6fe, #fbcfe8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .top-btn {
+      min-height: 42px;
+      padding: 0 15px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .top-btn.lang-btn {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(167, 139, 250, 0.24));
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #fff;
+    }
+    .top-btn:active { transform: scale(0.95); }
+    .top-btn:hover { border-color: var(--cyan); }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 7px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(14px);
+    }
+    .step-tab {
+      min-height: 48px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: all 0.2s ease;
+    }
+    .step-tab:active { transform: scale(0.97); }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .step-tab.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(167, 139, 250, 0.22));
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(34, 211, 238, 0.16);
+    }
+    .step-tab.active .step-num {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #04121e;
+    }
+    .step-tab.done .step-num {
+      background: rgba(52, 211, 153, 0.22);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    @media (max-width: 640px) {
+      .step-tab { font-size: 0.78rem; flex-direction: column; gap: 3px; padding: 6px 4px; }
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 13px;
+      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .screen.active { display: flex; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Buttons */
+    .btn-primary, .btn-secondary, .btn-emerald, .btn-magic {
+      min-height: 50px;
+      padding: 0 24px;
+      border-radius: 15px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, var(--cyan), #6366f1);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(34, 211, 238, 0.32);
+    }
+    .btn-magic {
+      border: none;
+      background: linear-gradient(135deg, var(--pink), var(--violet), var(--cyan));
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(244, 114, 182, 0.35);
+      min-height: 44px;
+      padding: 0 18px;
+      font-size: 0.9rem;
+    }
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+    }
+    .btn-emerald {
+      border: none;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      color: #031920;
+      box-shadow: 0 10px 26px rgba(52, 211, 153, 0.3);
+    }
+    .btn-primary:active, .btn-secondary:active, .btn-emerald:active, .btn-magic:active { transform: scale(0.95); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* STEP 1: Slot Machine */
+    .reels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0 22px;
+    }
+    @media (max-width: 720px) { .reels-grid { grid-template-columns: 1fr; } }
+
+    .reel-card {
+      background: linear-gradient(165deg, rgba(16, 23, 40, 0.96), rgba(7, 11, 20, 0.98));
+      border: 1.5px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 20px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      gap: 12px;
+      min-height: 196px;
+      transition: all 0.22s ease;
+    }
+    .reel-card[data-reel="0"] { border-color: rgba(34, 211, 238, 0.55); }
+    .reel-card[data-reel="1"] { border-color: rgba(167, 139, 250, 0.55); }
+    .reel-card[data-reel="2"] { border-color: rgba(244, 114, 182, 0.55); }
+    .reel-card.locked { border-color: var(--emerald); box-shadow: 0 0 24px rgba(52, 211, 153, 0.25); }
+
+    .reel-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+    .reel-val {
+      font-size: clamp(1.22rem, 2.2vw, 1.5rem);
+      font-weight: 900;
+      line-height: 1.3;
+      min-height: 2.5em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .reel-card.spinning .reel-val { animation: reelSpin 0.12s linear infinite; color: var(--cyan); }
+    .reel-card.pop { animation: reelPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes reelSpin {
+      0% { transform: translateY(-7px); opacity: 0.35; }
+      50% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(7px); opacity: 0.35; }
+    }
+    @keyframes reelPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .lock-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .reel-card.locked .lock-btn {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: var(--emerald);
+      color: #d1fae5;
+    }
+    .slot-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    /* STEP 2: Workbench */
+    .hint-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 15px;
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.1), rgba(167, 139, 250, 0.12), rgba(244, 114, 182, 0.1));
+      border: 1px dashed rgba(34, 211, 238, 0.45);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      flex-wrap: wrap;
+    }
+
+    .workbench-layout {
+      display: grid;
+      grid-template-columns: 1.08fr 1.02fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) { .workbench-layout { grid-template-columns: 1fr; } }
+
+    .stage-panel { display: flex; flex-direction: column; gap: 12px; }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 500px;
+      border-radius: 22px;
+      background: radial-gradient(ellipse 68% 58% at 50% 42%, rgba(255, 255, 255, 0.11), rgba(13, 20, 38, 0.65) 60%, rgba(5, 8, 16, 0.97) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .stage-viewport::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    .stage-badge, .stage-count {
+      position: absolute;
+      top: 12px;
+      z-index: 5;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(6, 10, 20, 0.84);
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .stage-badge { inset-inline-start: 12px; color: #bae6fd; border: 1px solid rgba(34, 211, 238, 0.35); }
+    .stage-count { inset-inline-end: 12px; color: #d1fae5; border: 1px solid rgba(52, 211, 153, 0.35); }
+
+    #workbenchSVG { width: 100%; height: 100%; touch-action: none; position: relative; z-index: 2; }
+    .placed-part-group { cursor: grab; touch-action: none; }
+    .placed-part-group:active { cursor: grabbing; }
+    .resize-handle { cursor: nwse-resize; touch-action: none; }
+
+    /* Part Inspector */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 13px;
+      border-radius: 18px;
+      background: rgba(8, 13, 25, 0.94);
+      border: 1px solid var(--border-strong);
+      min-height: 66px;
+    }
+    .inspector-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 6px;
+    }
+    .insp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .insp-label { font-size: 0.82rem; font-weight: 800; color: #cbd5e1; min-width: 82px; }
+    .swatch-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
+    .p-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .p-swatch:active { transform: scale(0.88); }
+    .p-swatch.active {
+      border-color: #fff;
+      transform: scale(1.14);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.75);
+    }
+
+    .slider-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 165px; }
+    .slider-wrap input[type="range"] {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .slider-wrap input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      border: 2.5px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
+    }
+    .slider-val {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--cyan);
+      min-width: 48px;
+      text-align: center;
+      direction: ltr;
+    }
+    .action-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .tb-btn {
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tb-btn:active { transform: scale(0.93); }
+    .tb-btn.danger { border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; }
+
+    /* Controls Column */
+    .controls-col { display: flex; flex-direction: column; gap: 14px; }
+    .ctrl-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .base-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+    @media (max-width: 680px) { .base-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 440px) { .base-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .base-btn {
+      min-height: 70px;
+      padding: 6px 4px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: rgba(10, 15, 28, 0.84);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+    }
+    .base-btn svg { width: 32px; height: 32px; }
+    .base-btn.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.16); box-shadow: 0 0 14px rgba(34, 211, 238, 0.2); }
+
+    .mat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    @media (max-width: 580px) { .mat-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .mat-btn {
+      min-height: 42px;
+      padding: 5px 8px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: rgba(10, 15, 28, 0.84);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mat-btn.active { border-color: #fff; background: rgba(255, 255, 255, 0.13); }
+    .mat-swatch { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.55); flex-shrink: 0; }
+
+    .parts-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: rgba(7, 11, 20, 0.78);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
+    }
+    @media (max-width: 480px) { .parts-tabs { grid-template-columns: repeat(2, 1fr); } }
+
+    .ptab-btn {
+      min-height: 40px;
+      padding: 4px 6px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ptab-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(167, 139, 250, 0.26));
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.45);
+    }
+
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      max-height: 295px;
+      overflow-y: auto;
+      padding-inline-end: 2px;
+    }
+    @media (max-width: 600px) { .parts-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .part-add-btn {
+      min-height: 60px;
+      padding: 7px 6px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: rgba(10, 15, 28, 0.9);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .part-add-btn:active { transform: scale(0.94); }
+    .part-add-btn:hover { border-color: var(--cyan); background: rgba(34, 211, 238, 0.11); }
+    .part-thumb {
+      width: 38px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .part-thumb svg { width: 34px; height: 28px; }
+
+    /* STEP 3: 3D Retail Box */
+    .pkg-layout {
+      display: grid;
+      grid-template-columns: 1.12fr 0.92fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 920px) { .pkg-layout { grid-template-columns: 1fr; } }
+
+    .box-stage {
+      background: radial-gradient(ellipse 70% 60% at 50% 48%, rgba(255, 255, 255, 0.09), rgba(6, 9, 18, 0.96) 75%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      min-height: 490px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px 28px;
+      perspective: 1150px;
+      overflow: hidden;
+      gap: 18px;
+    }
+    .box-3d {
+      position: relative;
+      width: 282px;
+      height: 382px;
+      transform-style: preserve-3d;
+      transform: rotateY(-19deg) rotateX(6deg);
+      animation: boxFloat 5.5s ease-in-out infinite;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .box-3d.view-side {
+      animation: none;
+      transform: rotateY(-64deg) rotateX(4deg);
+    }
+    @keyframes boxFloat {
+      0%, 100% { transform: rotateY(-19deg) rotateX(6deg) translateY(0); }
+      50% { transform: rotateY(-13deg) rotateX(4deg) translateY(-6px); }
+    }
+    .box-view-switch {
+      display: inline-flex;
+      gap: 6px;
+      background: rgba(8, 12, 22, 0.85);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      position: relative;
+      z-index: 4;
+    }
+    .view-pill {
+      min-height: 34px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .view-pill.active {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #04121e;
+    }
+    .box-shadow {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      width: 298px;
+      height: 46px;
+      transform: translateX(-50%) rotateX(75deg);
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.7), transparent 72%);
+      filter: blur(8px);
+    }
+    .box-front {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      padding: 15px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 18px 42px rgba(0, 0, 0, 0.52);
+      transform: translateZ(42px);
+      overflow: hidden;
+    }
+    .box-front::before {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -30%;
+      width: 80%;
+      height: 180%;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.14), transparent 55%);
+      transform: rotate(18deg);
+      pointer-events: none;
+    }
+    .box-accent-ribbon { position: absolute; top: 0; right: 0; left: 0; height: 6px; z-index: 3; }
+    .box-side {
+      position: absolute;
+      top: 0;
+      right: -42px;
+      width: 84px;
+      height: 100%;
+      transform: rotateY(90deg);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 7px;
+      filter: brightness(0.84);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+    .side-accent-bar { position: absolute; top: 0; right: 0; left: 0; height: 6px; }
+    .side-txt { writing-mode: vertical-rl; font-size: 0.72rem; font-weight: 900; opacity: 0.92; max-height: 120px; overflow: hidden; }
+    .side-specs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.52rem;
+      font-weight: 800;
+      text-align: center;
+      opacity: 0.85;
+      line-height: 1.3;
+    }
+    .qr-grid {
+      width: 40px;
+      height: 40px;
+      background: #fff;
+      padding: 3px;
+      border-radius: 4px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+    }
+    .qr-cell { background: transparent; border-radius: 0.5px; }
+    .qr-cell.on { background: #111827; }
+    .box-top {
+      position: absolute;
+      top: -42px;
+      left: 0;
+      width: 100%;
+      height: 84px;
+      transform: rotateX(90deg);
+      border-radius: 8px;
+      filter: brightness(1.12);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+    }
+    .box-top-row { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 3; margin-top: 2px; gap: 6px; }
+    .box-badge { font-size: 0.66rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .box-lab { font-size: 0.62rem; font-weight: 800; opacity: 0.85; white-space: nowrap; }
+    .box-titles { text-align: center; position: relative; z-index: 3; margin-top: 2px; }
+    .box-name { font-size: 1.24rem; font-weight: 900; line-height: 1.2; }
+    .box-name.font-modern { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Arabic", "Segoe UI", Tahoma, sans-serif; }
+    .box-name.font-classic { font-family: "Times New Roman", "Geeza Pro", Georgia, serif; letter-spacing: 0.6px; }
+    .box-name.font-tech { font-family: "Courier New", "SF Pro Arabic", monospace; letter-spacing: 1px; text-transform: uppercase; }
+    .box-desc { font-size: 0.69rem; font-weight: 700; opacity: 0.85; margin-top: 2px; }
+    .box-window {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 162px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      margin: 4px 0;
+      transition: all 0.25s ease;
+    }
+    .box-window.win-rect {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 -2px 8px rgba(255, 255, 255, 0.22);
+    }
+    .box-window.win-oval {
+      width: 78%;
+      margin: 4px auto;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.03));
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.38);
+    }
+    .box-window.win-closed {
+      background: rgba(0, 0, 0, 0.12);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+    }
+    .box-window.win-pano {
+      width: calc(100% + 28px);
+      margin: 4px -14px;
+      border-radius: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05));
+      border-top: 2px solid rgba(255, 255, 255, 0.55);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.55);
+    }
+    .box-window svg { width: 100%; height: 100%; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.42)); }
+    .box-stickers-layer {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 18px;
+    }
+    .box-sticker-pill {
+      font-size: 0.55rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .box-contents-row {
+      position: relative;
+      z-index: 3;
+      font-size: 0.56rem;
+      font-weight: 800;
+      text-align: center;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .box-bottom-row { display: flex; align-items: flex-end; justify-content: space-between; position: relative; z-index: 3; padding-top: 6px; border-top: 1px solid rgba(128, 128, 128, 0.32); }
+    .box-inv { font-size: 0.65rem; font-weight: 800; }
+
+    .presets-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .preset-btn {
+      min-height: 44px;
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: rgba(10, 15, 28, 0.84);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .preset-btn.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.14); }
+    .preset-dot { width: 18px; height: 18px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.35); flex-shrink: 0; }
+
+    .win-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .chip-toggle-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: rgba(10, 15, 28, 0.84);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .chip-btn.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.18); color: #fff; }
+    .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .two-col-fields { display: grid; grid-template-columns: 1fr 0.65fr; gap: 8px; }
+    @media (max-width: 520px) { .two-col-fields { grid-template-columns: 1fr; } }
+
+    .field label { display: block; font-size: 0.85rem; font-weight: 800; color: #e2e8f0; margin-bottom: 5px; }
+    .field input {
+      width: 100%;
+      min-height: 46px;
+      background: rgba(8, 12, 22, 0.9);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0 14px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--cyan); }
+    .step-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: rgba(10, 15, 28, 0.96);
+      border: 1.5px solid var(--cyan);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      z-index: 300;
+      opacity: 0;
+      transition: all 0.28s ease;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      max-width: 90vw;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" id="tBrandTitle">Innovation Lab — Mix, Build & Pack</div>
+          <div class="brand-sub" id="tBrandSub">10 Bases • 8 Materials • 54 Hardware Parts • Smart Combo • 3D Box Studio</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="top-btn lang-btn" id="langToggleBtn" onclick="toggleLanguage()">العربية / EN</button>
+        <button type="button" class="top-btn" id="tResetBtn" onclick="resetAll()">🔄 New Invention</button>
+      </div>
+    </header>
+
+    <nav class="stepper" aria-label="Innovation Steps">
+      <button type="button" class="step-tab active" data-step="1" onclick="goStep(1)">
+        <span class="step-num">1</span>
+        <span id="tStep1">Idea (Mix & Invent)</span>
+      </button>
+      <button type="button" class="step-tab" data-step="2" onclick="goStep(2)">
+        <span class="step-num">2</span>
+        <span id="tStep2">Build Bench</span>
+      </button>
+      <button type="button" class="step-tab" data-step="3" onclick="goStep(3)">
+        <span class="step-num">3</span>
+        <span id="tStep3">3D Box & Export</span>
+      </button>
+    </nav>
+
+    <!-- STEP 1 -->
+    <section class="screen active" id="screen-1">
+      <div class="panel">
+        <h2 id="tSlotTitle" style="font-size:1.25rem; font-weight:900; margin-bottom:4px;">Mix & Invent Machine</h2>
+        <p id="tSlotDesc" style="font-size:0.9rem; color:var(--muted); font-weight:600;">
+          Tap Spin to generate a futuristic invention combo, and lock any reel you love!
+        </p>
+
+        <div class="reels-grid">
+          <div class="reel-card" data-reel="0" id="reel-0">
+            <span class="reel-label" id="tReel0">Daily Object</span>
+            <div class="reel-val" id="reelVal-0">Smartwatch</div>
+            <button type="button" class="lock-btn" onclick="toggleLock(0)">
+              <span class="lock-icon">🔓</span>
+              <span class="lock-text">Lock</span>
+            </button>
+          </div>
+          <div class="reel-card" data-reel="1" id="reel-1">
+            <span class="reel-label" id="tReel1">Tech / Material</span>
+            <div class="reel-val" id="reelVal-1">Solar Power</div>
+            <button type="button" class="lock-btn" onclick="toggleLock(1)">
+              <span class="lock-icon">🔓</span>
+              <span class="lock-text">Lock</span>
+            </button>
+          </div>
+          <div class="reel-card" data-reel="2" id="reel-2">
+            <span class="reel-label" id="tReel2">Wild Feature</span>
+            <div class="reel-val" id="reelVal-2">Translates every language</div>
+            <button type="button" class="lock-btn" onclick="toggleLock(2)">
+              <span class="lock-icon">🔓</span>
+              <span class="lock-text">Lock</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="slot-actions">
+          <button type="button" class="btn-primary" id="spinBtn" onclick="spinReels()">🎲 Spin Ideas!</button>
+          <button type="button" class="btn-secondary" id="tGoStep2" onclick="goStep(2)">Go to Build Bench →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="screen" id="screen-2">
+      <div class="hint-banner">
+        <span id="tBenchHint">✨ Drag any part anywhere • Drag the cyan corner handle to resize manually</span>
+        <button type="button" class="btn-magic" id="tMagicBtn" onclick="applyMagicCombo()">🪄 Smart Surprise Combo</button>
+      </div>
+
+      <div class="workbench-layout">
+        <div class="panel stage-panel">
+          <div class="stage-viewport" id="stageViewport">
+            <div class="stage-badge" id="stageBadge">Smartwatch • Pearl</div>
+            <div class="stage-count" id="stageCount">0 Parts Placed</div>
+            <svg id="workbenchSVG" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+
+          <div class="inspector" id="partInspector">
+            <div class="inspector-empty">Tap any placed part to select it and customize its color (10 colors), size, and rotation manually.</div>
+          </div>
+        </div>
+
+        <div class="panel controls-col">
+          <div>
+            <div class="ctrl-title"><span id="tBaseTitle">1. Base Product (10 Realistic Models)</span></div>
+            <div class="base-grid" id="baseGrid"></div>
+          </div>
+
+          <div>
+            <div class="ctrl-title"><span id="tMatTitle">2. Material & Finish (8 Options)</span></div>
+            <div class="mat-grid" id="matGrid"></div>
+          </div>
+
+          <div>
+            <div class="ctrl-title"><span id="tPartsTitle">3. Hardware & Style Parts (54 Parts • 6 Tabs)</span></div>
+            <div class="parts-tabs" id="partsTabs"></div>
+            <div class="parts-grid" id="partsGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button type="button" class="btn-secondary" id="tBackStep1" onclick="goStep(1)">← Back to Idea</button>
+        <button type="button" class="btn-primary" id="tGoStep3" onclick="goStep(3)">Design 3D Box & Pack →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="screen" id="screen-3">
+      <div class="pkg-layout">
+        <div class="box-stage">
+          <div class="box-3d" id="box3d">
+            <div class="box-shadow"></div>
+            <div class="box-top" id="boxTop"></div>
+            <div class="box-side" id="boxSide">
+              <div class="side-accent-bar" id="sideAccentBar"></div>
+              <span class="side-txt" id="boxSideName">Your Invention</span>
+              <div class="side-specs-list" id="sideSpecsList"></div>
+              <div class="qr-grid" id="sideQrGrid" aria-hidden="true"></div>
+              <span class="side-txt" id="boxSideVer" style="opacity:0.75;">V1.0</span>
+            </div>
+            <div class="box-front" id="boxFront">
+              <div class="box-accent-ribbon" id="boxAccentRibbon"></div>
+              <div class="box-top-row">
+                <span class="box-badge" id="boxBadge">V1.0</span>
+                <span class="box-lab" id="boxLabTxt">INNOVATION LAB</span>
+              </div>
+              <div class="box-titles">
+                <div class="box-name font-modern" id="boxName">Future Watch</div>
+                <div class="box-desc" id="boxDesc">Solar Power • Translates every language</div>
+              </div>
+              <div class="box-window win-rect" id="boxWindow"></div>
+              <div class="box-stickers-layer" id="boxStickers"></div>
+              <div class="box-contents-row" id="boxContentsRow">In the Box: Charger • User Guide</div>
+              <div class="box-bottom-row">
+                <div class="box-inv" id="boxInv">Inventor: Creator</div>
+                <svg width="64" height="24" viewBox="0 0 64 24" aria-hidden="true" style="background:#fff; padding:2px; border-radius:3px;">
+                  <rect x="2" y="2" width="2" height="20" fill="#111"/>
+                  <rect x="6" y="2" width="1" height="20" fill="#111"/>
+                  <rect x="9" y="2" width="3" height="20" fill="#111"/>
+                  <rect x="14" y="2" width="1" height="20" fill="#111"/>
+                  <rect x="17" y="2" width="2" height="20" fill="#111"/>
+                  <rect x="21" y="2" width="4" height="20" fill="#111"/>
+                  <rect x="27" y="2" width="1" height="20" fill="#111"/>
+                  <rect x="30" y="2" width="2" height="20" fill="#111"/>
+                  <rect x="34" y="2" width="3" height="20" fill="#111"/>
+                  <rect x="39" y="2" width="1" height="20" fill="#111"/>
+                  <rect x="42" y="2" width="2" height="20" fill="#111"/>
+                  <rect x="46" y="2" width="3" height="20" fill="#111"/>
+                  <rect x="51" y="2" width="1" height="20" fill="#111"/>
+                  <rect x="54" y="2" width="2" height="20" fill="#111"/>
+                  <rect x="58" y="2" width="3" height="20" fill="#111"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="box-view-switch">
+            <button type="button" class="view-pill active" id="viewFrontBtn" onclick="setBoxView('front')">Front View</button>
+            <button type="button" class="view-pill" id="viewSideBtn" onclick="setBoxView('side')">Side & Specs</button>
+          </div>
+        </div>
+
+        <div class="panel controls-col" style="max-height: 600px; overflow-y: auto;">
+          <div>
+            <div class="ctrl-title"><span id="tThemeTitle">1. Box Theme (8 Studio Presets)</span></div>
+            <div class="presets-grid" id="presetsGrid"></div>
+          </div>
+
+          <div>
+            <div class="ctrl-title"><span id="tWinTitle">2. Window Style (4 Options)</span></div>
+            <div class="win-grid" id="windowStylesGrid"></div>
+          </div>
+
+          <div>
+            <div class="ctrl-title"><span id="tAccentTitle">3. Custom Accent Color</span></div>
+            <div class="swatch-row" id="boxAccentRow"></div>
+          </div>
+
+          <div>
+            <div class="ctrl-title"><span id="tBadgesTitle">4. Official Badges (Tap to Toggle)</span></div>
+            <div class="chip-toggle-grid" id="stickersGrid"></div>
+          </div>
+
+          <div>
+            <div class="ctrl-title"><span id="tFontTitle">5. Title Font Style</span></div>
+            <div class="font-grid" id="fontStylesGrid"></div>
+          </div>
+
+          <div class="two-col-fields">
+            <div class="field">
+              <label for="prodNameInput" id="tProdNameLbl">Product Name</label>
+              <input type="text" id="prodNameInput" placeholder="e.g. Aura Pro X" maxlength="30" oninput="updatePackaging()" />
+            </div>
+            <div class="field">
+              <label for="versionInput" id="tVersionLbl">Edition / Year</label>
+              <input type="text" id="versionInput" placeholder="V1.0" value="V1.0" maxlength="10" oninput="updatePackaging()" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inventorInput" id="tInventorLbl">Inventor Name</label>
+            <input type="text" id="inventorInput" placeholder="Enter your name or team" maxlength="30" oninput="updatePackaging()" />
+          </div>
+
+          <div class="field">
+            <label for="shortDescInput" id="tTaglineLbl">Tagline / Short Description</label>
+            <input type="text" id="shortDescInput" placeholder="One catchy line printed on the box" maxlength="54" oninput="updatePackaging()" />
+          </div>
+
+          <div>
+            <div class="ctrl-title"><span id="tContentsTitle">6. In the Box Contents</span></div>
+            <div class="chip-toggle-grid" id="contentsGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button type="button" class="btn-secondary" id="tBackStep2" onclick="goStep(2)">← Back to Build Bench</button>
+        <button type="button" class="btn-emerald" id="tExportBtn" onclick="exportBoxPNG()">💾 Save High-Res PNG</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ====== 1. Bilingual UI Dictionary (Default: EN) ======
+    const I18N = {
+      en: {
+        brandTitle: "Innovation Lab — Mix, Build & Pack",
+        brandSub: "10 Bases • 8 Materials • 54 Hardware Parts • Smart Combo • 3D Box Studio",
+        resetBtn: "🔄 New Invention",
+        step1: "Idea (Mix & Invent)",
+        step2: "Build Bench",
+        step3: "3D Box & Export",
+        slotTitle: "Mix & Invent Machine",
+        slotDesc: "Tap Spin to generate a futuristic invention combo, and lock any reel you love!",
+        reel0: "Daily Object",
+        reel1: "Tech / Material",
+        reel2: "Wild Feature",
+        lock: "Lock",
+        locked: "Locked",
+        spinBtn: "🎲 Spin Ideas!",
+        goStep2: "Go to Build Bench →",
+        benchHint: "✨ Drag any part anywhere • Drag the cyan corner handle to resize manually",
+        magicBtn: "🪄 Smart Surprise Combo",
+        partsCount: n => `${n} ${n === 1 ? "Part" : "Parts"} Placed`,
+        inspEmpty: "Tap any placed part to select it and customize its color (10 colors), size, and rotation manually.",
+        partColor: "Part Color",
+        manualSize: "Manual Size",
+        manualRot: "Rotation",
+        dup: "📋 Duplicate",
+        fwd: "⬆️ Forward",
+        bwd: "⬇️ Back",
+        del: "🗑 Delete",
+        clearAll: "Clear All",
+        baseTitle: "1. Base Product (10 Realistic Models)",
+        matTitle: "2. Material & Finish (8 Options)",
+        partsTitle: "3. Hardware & Style Parts (54 Parts • 6 Tabs)",
+        backStep1: "← Back to Idea",
+        goStep3: "Design 3D Box & Pack →",
+        frontView: "Front View",
+        sideView: "Side & Specs",
+        labTxt: "INNOVATION LAB",
+        themeTitle: "1. Box Theme (8 Studio Presets)",
+        winTitle: "2. Window Style (4 Options)",
+        accentTitle: "3. Custom Accent Color",
+        badgesTitle: "4. Official Badges (Tap to Toggle)",
+        fontTitle: "5. Title Font Style",
+        prodNameLbl: "Product Name",
+        prodNamePh: "e.g. Aura Pro X",
+        versionLbl: "Edition / Year",
+        inventorLbl: "Inventor Name",
+        inventorPh: "Enter your name or team",
+        taglineLbl: "Tagline / Short Description",
+        taglinePh: "One catchy line printed on the box",
+        contentsTitle: "6. In the Box Contents",
+        backStep2: "← Back to Build Bench",
+        exportBtn: "💾 Save High-Res PNG",
+        inBoxPrefix: "In the Box:",
+        inBoxNone: "In the Box: Main Product Only",
+        invPrefix: "Inventor:",
+        defaultInv: "Creator",
+        futureSuffix: "Pro X",
+        unlockToast: "Unlock at least one reel to spin again 🔓",
+        magicToast: "Smart Surprise Combo applied! Drag, recolor, and resize any part ✨",
+        clearToast: "All parts cleared from the workbench",
+        saveToast: "High-Res PNG saved successfully! 💾✨",
+        resetToast: "Ready for a brand new invention! ✨",
+        pngBadge: "OFFICIAL INVENTION CARD",
+        pngBase: "Base",
+        pngMat: "Material",
+        pngTheme: "Theme",
+        pngTech: "Tech",
+        pngMagic: "Feature",
+        pngParts: "Parts Count",
+        pngContents: "In the Box"
+      },
+      ar: {
+        brandTitle: "مختبر خَلّط وابتكر — صمّم وغلّف",
+        brandSub: "10 مجسمات • 8 خامات • 54 قطعة هاردوير • توليفة ذكية • كرتون 3D",
+        resetBtn: "🔄 ابتكار جديد",
+        step1: "الفكرة (خَلّط وابتكر)",
+        step2: "طاولة التجميع",
+        step3: "الكرتون 3D والحفظ",
+        slotTitle: "ماكينة خَلّط وابتكر",
+        slotDesc: "اضغطي لتوليد تركيبة ابتكارية خيالية، وثبّتي أي خانة تعجبك قبل إعادة الخلط",
+        reel0: "غرض يومي",
+        reel1: "تقنية / مادة مستقبلية",
+        reel2: "ميزة خيالية",
+        lock: "تثبيت",
+        locked: "مثبّت",
+        spinBtn: "🎲 خَلّط العناصر!",
+        goStep2: "انتقل إلى طاولة التجميع ←",
+        benchHint: "✨ اسحبي أي قطعة للمكان المطلوب • اسحبي المقبض السماوي للتكبير والتصغير يدوياً",
+        magicBtn: "🪄 توليفة عشوائية مبهرة",
+        partsCount: n => `${n} قطع مركّبة`,
+        inspEmpty: "اضغطي على أي قطعة مركّبة لتحديدها وتغيير لونها (10 ألوان) وحجمها ودورانها يدوياً",
+        partColor: "لون القطعة",
+        manualSize: "الحجم اليدوي",
+        manualRot: "الدوران",
+        dup: "📋 نسخ",
+        fwd: "⬆️ للأمام",
+        bwd: "⬇️ للخلف",
+        del: "🗑 حذف",
+        clearAll: "مسح الكل",
+        baseTitle: "1. القاعدة الأساسية (10 مجسمات واقعية)",
+        matTitle: "2. الخامة واللون الأساسي (8 خامات)",
+        partsTitle: "3. مكتبة القطع والإضافات (54 قطعة • 6 تبويبات)",
+        backStep1: "→ الرجوع للفكرة",
+        goStep3: "صمّم الكرتون 3D والغلاف ←",
+        frontView: "الواجهة الأمامية",
+        sideView: "الجانب والمواصفات",
+        labTxt: "مختبر الابتكارات",
+        themeTitle: "1. ثيم الكرتون (8 أنماط احترافية)",
+        winTitle: "2. شكل النافذة والغلاف (4 أنماط)",
+        accentTitle: "3. اللون المميز للشريط واللمسات",
+        badgesTitle: "4. ملصقات وشارات رسمية (اضغطي للتفعيل)",
+        fontTitle: "5. خط عنوان الكرتون",
+        prodNameLbl: "اسم الابتكار",
+        prodNamePh: "مثال: أورا برو X",
+        versionLbl: "الإصدار / السنة",
+        inventorLbl: "اسم المخترعة",
+        inventorPh: "اكتبي اسمك أو اسم الفريق",
+        taglineLbl: "شعار / وصف مختصر",
+        taglinePh: "سطر واحد جذاب يظهر على الكرتون",
+        contentsTitle: "6. محتويات العلبة",
+        backStep2: "→ الرجوع لطاولة التجميع",
+        exportBtn: "💾 حفظ صورة PNG عالية الدقة",
+        inBoxPrefix: "المحتويات:",
+        inBoxNone: "المحتويات: المنتج الأساسي فقط",
+        invPrefix: "المخترعة:",
+        defaultInv: "مبدعة",
+        futureSuffix: "المستقبل",
+        unlockToast: "فكّي تثبيت خانة واحدة على الأقل لإعادة الخلط 🔓",
+        magicToast: "تم تطبيق توليفة عشوائية مبهرة! تقدري تعدلين مكان ولون وحجم كل قطعة ✨",
+        clearToast: "تم مسح جميع القطع من طاولة التجميع",
+        saveToast: "تم حفظ صورة الكرتون والمنتج (PNG) بنجاح! 💾✨",
+        resetToast: "جاهزين لابتكار خارق جديد! ✨",
+        pngBadge: "بطاقة الابتكار الرسمية",
+        pngBase: "القاعدة",
+        pngMat: "الخامة",
+        pngTheme: "الثيم",
+        pngTech: "التقنية",
+        pngMagic: "الميزة",
+        pngParts: "عدد القطع",
+        pngContents: "المحتويات"
+      }
+    };
+
+    // ====== 2. Bilingual Catalogs ======
+    const BASES = [
+      { id: "headphones", en: "Headphones", ar: "سماعة" },
+      { id: "watch", en: "Smartwatch", ar: "ساعة ذكية" },
+      { id: "glasses", en: "Glasses", ar: "نظارة" },
+      { id: "bottle", en: "Bottle / Cup", ar: "قارورة حرارية" },
+      { id: "bag", en: "Backpack", ar: "شنطة" },
+      { id: "robot", en: "Mini Robot", ar: "روبوت صغير" },
+      { id: "camera_base", en: "Camera", ar: "كاميرا مستقبلية" },
+      { id: "tablet", en: "Future Phone", ar: "هاتف / لوحي" },
+      { id: "hoverboard", en: "Hoverboard", ar: "لوح طائر" },
+      { id: "umbrella", en: "Smart Shield", ar: "درع / مظلة ذكية" }
+    ];
+
+    const TECHS = [
+      { en: "Solar Power", ar: "طاقة شمسية" },
+      { en: "Artificial Intelligence", ar: "ذكاء اصطناعي" },
+      { en: "Flexible OLED Screen", ar: "شاشة OLED مرنة" },
+      { en: "Instant Smart Cooling", ar: "تبريد ذكي فوري" },
+      { en: "Ultra-Light Titanium", ar: "تيتانيوم فائق الخفة" },
+      { en: "Voice & Motion Sensor", ar: "مستشعر صوت وحركة" },
+      { en: "Cosmic Wireless Charge", ar: "شحن لاسلكي كوني" },
+      { en: "Smart Clear Glass", ar: "زجاج ذكي شفاف" },
+      { en: "Micro Fusion Core", ar: "مفاعل طاقة مصغر" },
+      { en: "Bio-Fingerprint Lock", ar: "حساس بصمة حيوية" }
+    ];
+
+    const MAGICS = [
+      { en: "Translates every language", ar: "تترجم كل اللغات فوراً" },
+      { en: "Changes color with mood", ar: "تتغير ألوانها حسب المزاج" },
+      { en: "Never needs a charger", ar: "تعمل للأبد بدون شاحن" },
+      { en: "Self-cleans automatically", ar: "تنظف نفسها تلقائياً" },
+      { en: "Projects 3D holograms", ar: "تعرض هولوجرام ثلاثي الأبعاد" },
+      { en: "Predicts what you need", ar: "تتوقع احتياجك قبل الطلب" },
+      { en: "Hovers and follows you", ar: "تطير وتلحق بكِ أينما ذهبتِ" },
+      { en: "Draws ideas in mid-air", ar: "ترسم أفكارك في الهواء" }
+    ];
+
+    const MATERIALS = [
+      { id: "pearl", en: "Pearl", ar: "لؤلؤي", c1: "#ffffff", c2: "#dbe4ee", c3: "#94a3b8", stroke: "#f8fafc", op: 1, swatch: "linear-gradient(135deg,#fff,#cbd5e1)" },
+      { id: "titanium", en: "Black Titanium", ar: "تيتانيوم أسود", c1: "#4b5563", c2: "#1f2937", c3: "#0b0f17", stroke: "#6b7280", op: 1, swatch: "linear-gradient(135deg,#4b5563,#0f172a)" },
+      { id: "silver", en: "Metallic Silver", ar: "فضي معدني", c1: "#f8fafc", c2: "#94a3b8", c3: "#475569", stroke: "#e2e8f0", op: 1, swatch: "linear-gradient(135deg,#f1f5f9,#64748b)" },
+      { id: "glass", en: "Clear Glass", ar: "شفاف زجاجي", c1: "#e0f2fe", c2: "#7dd3fc", c3: "#0284c7", stroke: "#bae6fd", op: 0.56, swatch: "linear-gradient(135deg,rgba(224,242,254,0.9),rgba(14,165,233,0.45))" },
+      { id: "navy", en: "Deep Navy", ar: "كحلي", c1: "#3b82f6", c2: "#1e3a8a", c3: "#0b1739", stroke: "#60a5fa", op: 1, swatch: "linear-gradient(135deg,#3b82f6,#0f172a)" },
+      { id: "rosegold", en: "Rose Gold", ar: "وردي معدني", c1: "#fce7f3", c2: "#e879a8", c3: "#9d4467", stroke: "#fbcfe8", op: 1, swatch: "linear-gradient(135deg,#fce7f3,#be185d)" },
+      { id: "gold", en: "Luxury Gold", ar: "ذهبي فاخر", c1: "#fef08a", c2: "#eab308", c3: "#78350f", stroke: "#fde047", op: 1, swatch: "linear-gradient(135deg,#fef08a,#b45309)" },
+      { id: "neonblue", en: "Neon Blue", ar: "أزرق نيون", c1: "#67e8f9", c2: "#06b6d4", c3: "#0e7490", stroke: "#a5f3fc", op: 1, swatch: "linear-gradient(135deg,#67e8f9,#0284c7)" }
+    ];
+
+    const PART_COLORS = [
+      { en: "White", ar: "أبيض", hex: "#f8fafc" },
+      { en: "Black", ar: "أسود", hex: "#1e293b" },
+      { en: "Silver", ar: "فضي", hex: "#94a3b8" },
+      { en: "Gold", ar: "ذهبي", hex: "#fbbf24" },
+      { en: "Cyan", ar: "سماوي", hex: "#22d3ee" },
+      { en: "Pink", ar: "وردي", hex: "#f472b6" },
+      { en: "Emerald", ar: "أخضر", hex: "#34d399" },
+      { en: "Red", ar: "أحمر", hex: "#ef4444" },
+      { en: "Violet", ar: "بنفسجي", hex: "#a78bfa" },
+      { en: "Orange", ar: "برتقالي", hex: "#fb923c" }
+    ];
+
+    const PART_TABS = [
+      { id: "power", en: "⚡ Power & Control", ar: "⚡ طاقة وتشغيل" },
+      { id: "screens", en: "🧠 Screens & AI", ar: "🧠 شاشات وذكاء" },
+      { id: "motion", en: "🚀 Motion & Flight", ar: "🚀 حركة وطيران" },
+      { id: "armor", en: "🛡️ Body & Protection", ar: "🛡️ هيكل وحماية" },
+      { id: "lights", en: "✨ Lights & FX", ar: "✨ إضاءة ومؤثرات" },
+      { id: "badges", en: "🏷️ Badges & Details", ar: "🏷️ شعارات ولمسات" }
+    ];
+
+    const PARTS_CATALOG = [
+      // Tab 1: Power & Control (9)
+      { id: "solar", tab: "power", en: "Solar Panel", ar: "لوح شمسي", defaultColor: "#38bdf8" },
+      { id: "battery", tab: "power", en: "Neon Battery", ar: "بطارية نيون", defaultColor: "#34d399" },
+      { id: "usbc", tab: "power", en: "USB-C Port", ar: "منفذ USB-C", defaultColor: "#94a3b8" },
+      { id: "sos", tab: "power", en: "SOS Button", ar: "زر طوارئ SOS", defaultColor: "#ef4444" },
+      { id: "core", tab: "power", en: "Power Core", ar: "نواة طاقة", defaultColor: "#22d3ee" },
+      { id: "plug", tab: "power", en: "Smart Plug", ar: "قابس شحن ذكي", defaultColor: "#fbbf24" },
+      { id: "coil", tab: "power", en: "Wireless Coil", ar: "ملف لاسلكي", defaultColor: "#a78bfa" },
+      { id: "dial", tab: "power", en: "Rotary Dial", ar: "قرص تحكم دوار", defaultColor: "#f8fafc" },
+      { id: "switchbtn", tab: "power", en: "Power Switch", ar: "مفتاح تشغيل", defaultColor: "#34d399" },
+      // Tab 2: Screens & AI (9)
+      { id: "oled", tab: "screens", en: "OLED Screen", ar: "شاشة OLED", defaultColor: "#22d3ee" },
+      { id: "holo", tab: "screens", en: "3D Hologram", ar: "هولوجرام 3D", defaultColor: "#a78bfa" },
+      { id: "camera", tab: "screens", en: "Dual Camera", ar: "عدسة مزدوجة", defaultColor: "#38bdf8" },
+      { id: "fingerprint", tab: "screens", en: "Fingerprint", ar: "حساس بصمة", defaultColor: "#22d3ee" },
+      { id: "radar", tab: "screens", en: "Radar Display", ar: "شاشة رادار", defaultColor: "#34d399" },
+      { id: "mic", tab: "screens", en: "Smart Mic", ar: "ميكروفون ذكي", defaultColor: "#94a3b8" },
+      { id: "chip", tab: "screens", en: "AI Chip", ar: "شريحة AI", defaultColor: "#fbbf24" },
+      { id: "antenna", tab: "screens", en: "Signal Antenna", ar: "هوائي إشارة", defaultColor: "#22d3ee" },
+      { id: "miniscreen", tab: "screens", en: "Mini Display", ar: "شاشة مصغرة", defaultColor: "#f472b6" },
+      // Tab 3: Motion & Flight (9)
+      { id: "wing_r", tab: "motion", en: "Right Wing", ar: "جناح أيمن", defaultColor: "#22d3ee" },
+      { id: "wing_l", tab: "motion", en: "Left Wing", ar: "جناح أيسر", defaultColor: "#22d3ee" },
+      { id: "thruster", tab: "motion", en: "Jet Thruster", ar: "دافع نفاث", defaultColor: "#fb923c" },
+      { id: "propeller", tab: "motion", en: "Flight Propeller", ar: "مروحة طيران", defaultColor: "#38bdf8" },
+      { id: "wheel", tab: "motion", en: "Smart Wheel", ar: "عجلة ذكية", defaultColor: "#94a3b8" },
+      { id: "legs", tab: "motion", en: "Robo Legs", ar: "أرجل روبوتية", defaultColor: "#a78bfa" },
+      { id: "fin", tab: "motion", en: "Balance Fin", ar: "زعنفة توازن", defaultColor: "#f472b6" },
+      { id: "hoverpad", tab: "motion", en: "Mag-Hover Pad", ar: "قاعدة مغناطيسية", defaultColor: "#22d3ee" },
+      { id: "booster", tab: "motion", en: "Speed Booster", ar: "معزز سرعة", defaultColor: "#fbbf24" },
+      // Tab 4: Body & Protection (9)
+      { id: "shield", tab: "armor", en: "Armor Shield", ar: "درع حماية", defaultColor: "#38bdf8" },
+      { id: "corner", tab: "armor", en: "Corner Guard", ar: "واقي زاوية", defaultColor: "#94a3b8" },
+      { id: "handle", tab: "armor", en: "Grip Handle", ar: "مقبض مريح", defaultColor: "#fbbf24" },
+      { id: "strap", tab: "armor", en: "Lock Strap", ar: "حزام تثبيت", defaultColor: "#f472b6" },
+      { id: "vent", tab: "armor", en: "Cooling Vent", ar: "شبكة تهوية", defaultColor: "#34d399" },
+      { id: "bumper", tab: "armor", en: "Side Bumper", ar: "صدام جانبي", defaultColor: "#fb923c" },
+      { id: "clip", tab: "armor", en: "Carry Clip", ar: "مشبك تعليق", defaultColor: "#f8fafc" },
+      { id: "bolt", tab: "armor", en: "Titanium Bolt", ar: "برغي تيتانيوم", defaultColor: "#94a3b8" },
+      { id: "lockarm", tab: "armor", en: "Safety Lock", ar: "قفل أمان", defaultColor: "#ef4444" },
+      // Tab 5: Lights & FX (9)
+      { id: "rgb", tab: "lights", en: "RGB Ring", ar: "حلقة إضاءة RGB", defaultColor: "#22d3ee" },
+      { id: "ledstrip", tab: "lights", en: "LED Strip", ar: "شريط LED", defaultColor: "#a78bfa" },
+      { id: "laser", tab: "lights", en: "Laser Eye", ar: "عين ليزر", defaultColor: "#ef4444" },
+      { id: "sparkle", tab: "lights", en: "Neon Sparkle", ar: "بريق نيون", defaultColor: "#f472b6" },
+      { id: "glowwave", tab: "lights", en: "Energy Wave", ar: "موجة طاقة", defaultColor: "#34d399" },
+      { id: "orb", tab: "lights", en: "Glow Orb", ar: "كرة ضوئية", defaultColor: "#fbbf24" },
+      { id: "flash", tab: "lights", en: "Flash Bolt", ar: "وميض برق", defaultColor: "#fbbf24" },
+      { id: "halo", tab: "lights", en: "Light Halo", ar: "هالة ضوئية", defaultColor: "#22d3ee" },
+      { id: "pulse", tab: "lights", en: "Energy Pulse", ar: "نبض طاقة", defaultColor: "#34d399" },
+      // Tab 6: Badges & Details (9)
+      { id: "badge_star", tab: "badges", en: "Star Emblem", ar: "نجمة تميّز", defaultColor: "#fbbf24" },
+      { id: "badge_bolt", tab: "badges", en: "Fast Bolt", ar: "برق سريع", defaultColor: "#22d3ee" },
+      { id: "badge_heart", tab: "badges", en: "Smart Heart", ar: "قلب ذكي", defaultColor: "#f472b6" },
+      { id: "badge_crown", tab: "badges", en: "Royal Crown", ar: "تاج ملكي", defaultColor: "#fbbf24" },
+      { id: "badge_pro", tab: "badges", en: "PRO Badge", ar: "شارة PRO", defaultColor: "#22d3ee" },
+      { id: "badge_vip", tab: "badges", en: "VIP Badge", ar: "شارة VIP", defaultColor: "#a78bfa" },
+      { id: "badge_ai", tab: "badges", en: "AI Badge", ar: "شارة AI", defaultColor: "#34d399" },
+      { id: "badge_eco", tab: "badges", en: "ECO Badge", ar: "شارة ECO", defaultColor: "#34d399" },
+      { id: "badge_2050", tab: "badges", en: "2050 Edition", ar: "إصدار 2050", defaultColor: "#fbbf24" }
+    ];
+
+    const BOX_PRESETS = [
+      { id: "luxury", en: "Luxury Black & Gold", ar: "فاخر أسود وذهبي", bg: "linear-gradient(155deg,#18181b,#09090b)", c1: "#18181b", c2: "#09090b", side: "#111113", text: "#fef3c7", swatch: "linear-gradient(135deg,#18181b,#d4af37)" },
+      { id: "white", en: "Clean Tech White", ar: "تقني أبيض", bg: "linear-gradient(155deg,#ffffff,#e5e7eb)", c1: "#ffffff", c2: "#e5e7eb", side: "#cbd5e1", text: "#0f172a", swatch: "linear-gradient(135deg,#fff,#cbd5e1)" },
+      { id: "neon", en: "Cyberpunk Neon", ar: "نيون مستقبلي", bg: "linear-gradient(155deg,#1e1b4b,#0f172a 55%,#3b0764)", c1: "#1e1b4b", c2: "#3b0764", side: "#17153b", text: "#f8fafc", swatch: "linear-gradient(135deg,#22d3ee,#9333ea)" },
+      { id: "kraft", en: "Kraft Eco", ar: "كرافت صديق للبيئة", bg: "linear-gradient(155deg,#d6b88e,#b08d5f)", c1: "#d6b88e", c2: "#b08d5f", side: "#9a774b", text: "#2b1d0e", swatch: "linear-gradient(135deg,#d6b88e,#8b693d)" },
+      { id: "pastel", en: "Pastel Pop", ar: "باستيل ناعم", bg: "linear-gradient(155deg,#fdf2f8,#e0f2fe)", c1: "#fdf2f8", c2: "#e0f2fe", side: "#ddd6fe", text: "#312e81", swatch: "linear-gradient(135deg,#fbcfe8,#bae6fd)" },
+      { id: "holo", en: "Holographic Space", ar: "هولوجرام فضائي", bg: "linear-gradient(135deg,#0f172a,#312e81 40%,#be185d 78%,#0e7490)", c1: "#312e81", c2: "#0e7490", side: "#1e1b4b", text: "#f8fafc", swatch: "linear-gradient(135deg,#a78bfa,#f472b6,#22d3ee)" },
+      { id: "mono", en: "Japanese Minimal", ar: "مينيمال ياباني", bg: "linear-gradient(160deg,#f5f5f4,#e7e5e4)", c1: "#f5f5f4", c2: "#d6d3d1", side: "#a8a29e", text: "#1c1917", swatch: "linear-gradient(135deg,#fafaf9,#44403c)" },
+      { id: "sport", en: "Bold Sport Red", ar: "رياضي جريء", bg: "linear-gradient(145deg,#dc2626,#7f1d1d 60%,#111827)", c1: "#dc2626", c2: "#111827", side: "#991b1b", text: "#ffffff", swatch: "linear-gradient(135deg,#ef4444,#111827)" }
+    ];
+
+    const WINDOW_STYLES = [
+      { id: "rect", en: "Rect Window", ar: "نافذة مستطيلة شفافة" },
+      { id: "oval", en: "Circle Window", ar: "نافذة دائرية/بيضاوية" },
+      { id: "closed", en: "Closed Print", ar: "غلاف مغلق بطباعة" },
+      { id: "pano", en: "Panoramic Open", ar: "علبة عرض بانورامية" }
+    ];
+
+    const BOX_ACCENTS = [
+      { en: "Cyan", ar: "سماوي", hex: "#22d3ee" },
+      { en: "Gold", ar: "ذهبي", hex: "#d4af37" },
+      { en: "Pink", ar: "وردي", hex: "#ec4899" },
+      { en: "Violet", ar: "بنفسجي", hex: "#a78bfa" },
+      { en: "Green", ar: "أخضر", hex: "#10b981" },
+      { en: "Red", ar: "أحمر", hex: "#ef4444" },
+      { en: "Orange", ar: "برتقالي", hex: "#f59e0b" },
+      { en: "Black", ar: "أسود", hex: "#0f172a" }
+    ];
+
+    const STICKERS = [
+      { id: "new", en: "NEW", ar: "جديد NEW", bg: "#0ea5e9" },
+      { id: "limited", en: "LIMITED", ar: "إصدار محدود", bg: "#d97706" },
+      { id: "bestseller", en: "BESTSELLER", ar: "الأكثر مبيعاً", bg: "#ec4899" },
+      { id: "warranty", en: "5Y WARRANTY", ar: "ضمان 5 سنوات", bg: "#6366f1" },
+      { id: "eco", en: "ECO", ar: "صديق للبيئة ECO", bg: "#10b981" },
+      { id: "certified", en: "PRO READY", ar: "ابتكار معتمد", bg: "#14b8a6" }
+    ];
+
+    const FONT_STYLES = [
+      { id: "modern", en: "Modern", ar: "عصري" },
+      { id: "classic", en: "Classic", ar: "كلاسيك" },
+      { id: "tech", en: "Tech", ar: "تقني" }
+    ];
+
+    const BOX_CONTENTS_OPTIONS = [
+      { id: "charger", en: "Charger", ar: "شاحن" },
+      { id: "guide", en: "User Guide", ar: "دليل استخدام" },
+      { id: "warranty", en: "Warranty", ar: "كفالة" },
+      { id: "stickers", en: "Stickers", ar: "ملصقات" },
+      { id: "case", en: "Shield Case", ar: "غطاء حماية" }
+    ];
+
+    // ====== 3. State (Default EN) ======
+    const state = {
+      lang: "en",
+      step: 1,
+      baseId: "watch",
+      techIdx: 0,
+      magicIdx: 0,
+      locked: [false, false, false],
+      spinning: false,
+      materialId: "pearl",
+      activePartsTab: "power",
+      placedParts: [],
+      selectedUid: null,
+      presetId: "neon",
+      windowStyle: "rect",
+      boxAccent: "#22d3ee",
+      activeStickers: ["new", "certified"],
+      boxFont: "modern",
+      boxContents: ["charger", "guide", "warranty"],
+      boxView: "front",
+      nextUid: 1
+    };
+
+    const t = () => I18N[state.lang];
+    const lbl = obj => obj[state.lang];
+
+    // ====== 4. Language Switcher ======
+    function toggleLanguage() {
+      state.lang = state.lang === "en" ? "ar" : "en";
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const tr = t();
+      document.getElementById("tBrandTitle").textContent = tr.brandTitle;
+      document.getElementById("tBrandSub").textContent = tr.brandSub;
+      document.getElementById("tResetBtn").textContent = tr.resetBtn;
+      document.getElementById("tStep1").textContent = tr.step1;
+      document.getElementById("tStep2").textContent = tr.step2;
+      document.getElementById("tStep3").textContent = tr.step3;
+      document.getElementById("tSlotTitle").textContent = tr.slotTitle;
+      document.getElementById("tSlotDesc").textContent = tr.slotDesc;
+      document.getElementById("tReel0").textContent = tr.reel0;
+      document.getElementById("tReel1").textContent = tr.reel1;
+      document.getElementById("tReel2").textContent = tr.reel2;
+      document.getElementById("spinBtn").textContent = tr.spinBtn;
+      document.getElementById("tGoStep2").textContent = tr.goStep2;
+      document.getElementById("tBenchHint").textContent = tr.benchHint;
+      document.getElementById("tMagicBtn").textContent = tr.magicBtn;
+      document.getElementById("tBaseTitle").textContent = tr.baseTitle;
+      document.getElementById("tMatTitle").textContent = tr.matTitle;
+      document.getElementById("tPartsTitle").textContent = tr.partsTitle;
+      document.getElementById("tBackStep1").textContent = tr.backStep1;
+      document.getElementById("tGoStep3").textContent = tr.goStep3;
+      document.getElementById("viewFrontBtn").textContent = tr.frontView;
+      document.getElementById("viewSideBtn").textContent = tr.sideView;
+      document.getElementById("boxLabTxt").textContent = tr.labTxt;
+      document.getElementById("tThemeTitle").textContent = tr.themeTitle;
+      document.getElementById("tWinTitle").textContent = tr.winTitle;
+      document.getElementById("tAccentTitle").textContent = tr.accentTitle;
+      document.getElementById("tBadgesTitle").textContent = tr.badgesTitle;
+      document.getElementById("tFontTitle").textContent = tr.fontTitle;
+      document.getElementById("tProdNameLbl").textContent = tr.prodNameLbl;
+      document.getElementById("prodNameInput").placeholder = tr.prodNamePh;
+      document.getElementById("tVersionLbl").textContent = tr.versionLbl;
+      document.getElementById("tInventorLbl").textContent = tr.inventorLbl;
+      document.getElementById("inventorInput").placeholder = tr.inventorPh;
+      document.getElementById("tTaglineLbl").textContent = tr.taglineLbl;
+      document.getElementById("shortDescInput").placeholder = tr.taglinePh;
+      document.getElementById("tContentsTitle").textContent = tr.contentsTitle;
+      document.getElementById("tBackStep2").textContent = tr.backStep2;
+      document.getElementById("tExportBtn").textContent = tr.exportBtn;
+
+      // Update slot reels text without resetting selections
+      document.getElementById("reelVal-0").textContent = lbl(BASES.find(b => b.id === state.baseId));
+      document.getElementById("reelVal-1").textContent = lbl(TECHS[state.techIdx]);
+      document.getElementById("reelVal-2").textContent = lbl(MAGICS[state.magicIdx]);
+      [0, 1, 2].forEach(i => {
+        const card = document.getElementById(`reel-${i}`);
+        card.querySelector(".lock-text").textContent = state.locked[i] ? tr.locked : tr.lock;
+      });
+
+      renderWorkbench();
+      updatePackaging();
+    }
+
+    // ====== 5. Navigation ======
+    function goStep(n) {
+      state.step = n;
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(`screen-${n}`).classList.add("active");
+      document.querySelectorAll(".step-tab").forEach(tab => {
+        const s = Number(tab.dataset.step);
+        tab.classList.remove("active", "done");
+        if (s === n) tab.classList.add("active");
+        else if (s < n) tab.classList.add("done");
+      });
+      if (n === 2) renderWorkbench();
+      if (n === 3) updatePackaging();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ====== 6. Step 1: Slot Machine ======
+    function toggleLock(idx) {
+      if (state.spinning) return;
+      state.locked[idx] = !state.locked[idx];
+      const card = document.getElementById(`reel-${idx}`);
+      card.classList.toggle("locked", state.locked[idx]);
+      card.querySelector(".lock-icon").textContent = state.locked[idx] ? "🔒" : "🔓";
+      card.querySelector(".lock-text").textContent = state.locked[idx] ? t().locked : t().lock;
+    }
+
+    function spinReels() {
+      if (state.spinning) return;
+      if (state.locked.every(Boolean)) {
+        showToast(t().unlockToast);
+        return;
+      }
+      state.spinning = true;
+      document.getElementById("spinBtn").disabled = true;
+      const stops = [700, 1150, 1600];
+      const timers = [];
+
+      [0, 1, 2].forEach(i => {
+        if (state.locked[i]) return;
+        const card = document.getElementById(`reel-${i}`);
+        const val = document.getElementById(`reelVal-${i}`);
+        card.classList.add("spinning");
+        card.classList.remove("pop");
+        timers[i] = setInterval(() => {
+          if (i === 0) val.textContent = lbl(BASES[Math.floor(Math.random() * BASES.length)]);
+          if (i === 1) val.textContent = lbl(TECHS[Math.floor(Math.random() * TECHS.length)]);
+          if (i === 2) val.textContent = lbl(MAGICS[Math.floor(Math.random() * MAGICS.length)]);
+        }, 75);
+        setTimeout(() => {
+          clearInterval(timers[i]);
+          if (i === 0) {
+            const b = BASES[Math.floor(Math.random() * BASES.length)];
+            state.baseId = b.id;
+            val.textContent = lbl(b);
+          } else if (i === 1) {
+            state.techIdx = Math.floor(Math.random() * TECHS.length);
+            val.textContent = lbl(TECHS[state.techIdx]);
+          } else {
+            state.magicIdx = Math.floor(Math.random() * MAGICS.length);
+            val.textContent = lbl(MAGICS[state.magicIdx]);
+          }
+          card.classList.remove("spinning");
+          card.classList.add("pop");
+        }, stops[i]);
+      });
+
+      const last = state.locked.reduce((m, l, i) => l ? m : Math.max(m, stops[i]), 0);
+      setTimeout(() => {
+        state.spinning = false;
+        document.getElementById("spinBtn").disabled = false;
+      }, last + 80);
+    }
+
+    // ====== 7. SVG Generators (10 Bases + 54 Parts) ======
+    function getBaseSVGInner(baseId, matId, uidPrefix) {
+      const mat = MATERIALS.find(m => m.id === matId) || MATERIALS[0];
+      const gId = `g_${uidPrefix}`, gDark = `gd_${uidPrefix}`, gSheen = `gs_${uidPrefix}`;
+      const defs = `
+        <defs>
+          <linearGradient id="${gId}" x1="15%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stop-color="${mat.c1}" stop-opacity="${mat.op}"/>
+            <stop offset="50%" stop-color="${mat.c2}" stop-opacity="${mat.op}"/>
+            <stop offset="100%" stop-color="${mat.c3}" stop-opacity="${mat.op}"/>
+          </linearGradient>
+          <linearGradient id="${gDark}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${mat.c2}"/>
+            <stop offset="100%" stop-color="${mat.c3}"/>
+          </linearGradient>
+          <linearGradient id="${gSheen}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fff" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#000" stop-opacity="0.16"/>
+          </linearGradient>
+        </defs>`;
+
+      let shape = "";
+      switch (baseId) {
+        case "watch":
+          shape = `
+            <rect x="144" y="34" width="72" height="86" rx="20" fill="url(#${gDark})" stroke="${mat.stroke}" stroke-width="1.5"/>
+            <rect x="144" y="240" width="72" height="86" rx="20" fill="url(#${gDark})" stroke="${mat.stroke}" stroke-width="1.5"/>
+            <rect x="108" y="102" width="144" height="156" rx="40" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.8"/>
+            <rect x="122" y="116" width="116" height="128" rx="30" fill="#050811" stroke="#334155" stroke-width="1.5"/>
+            <rect x="252" y="156" width="12" height="32" rx="5" fill="url(#${gDark})" stroke="${mat.stroke}" stroke-width="1"/>
+            <path d="M132 128 L194 128 L132 198 Z" fill="#fff" opacity="0.1"/>`;
+          break;
+        case "glasses":
+          shape = `
+            <path d="M58 172 L30 154" stroke="url(#${gDark})" stroke-width="14" stroke-linecap="round"/>
+            <path d="M302 172 L330 154" stroke="url(#${gDark})" stroke-width="14" stroke-linecap="round"/>
+            <rect x="52" y="136" width="116" height="92" rx="28" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.5"/>
+            <rect x="192" y="136" width="116" height="92" rx="28" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.5"/>
+            <path d="M166 168 Q180 146 194 168" fill="none" stroke="url(#${gId})" stroke-width="14" stroke-linecap="round"/>
+            <rect x="66" y="150" width="88" height="64" rx="20" fill="#0c1a2e" opacity="0.9"/>
+            <rect x="206" y="150" width="88" height="64" rx="20" fill="#0c1a2e" opacity="0.9"/>
+            <path d="M78 206 L112 152 L130 152 L96 206 Z" fill="#fff" opacity="0.16"/>
+            <path d="M218 206 L252 152 L270 152 L236 206 Z" fill="#fff" opacity="0.16"/>`;
+          break;
+        case "bottle":
+          shape = `
+            <rect x="148" y="42" width="64" height="36" rx="10" fill="url(#${gDark})" stroke="${mat.stroke}" stroke-width="2"/>
+            <path d="M132 78 L228 78 L244 120 L244 294 C244 312, 116 312, 116 294 L116 120 Z" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.5"/>
+            <rect x="130" y="160" width="100" height="80" rx="16" fill="#0b1220" opacity="0.3"/>
+            <path d="M134 114 L152 114 L144 282 L130 282 Z" fill="#fff" opacity="0.24"/>`;
+          break;
+        case "headphones":
+          shape = `
+            <path d="M92 186 C92 64, 268 64, 268 186" fill="none" stroke="url(#${gDark})" stroke-width="30" stroke-linecap="round"/>
+            <path d="M92 186 C92 64, 268 64, 268 186" fill="none" stroke="url(#${gSheen})" stroke-width="20" stroke-linecap="round"/>
+            <rect x="106" y="168" width="26" height="106" rx="13" fill="#111827"/>
+            <rect x="228" y="168" width="26" height="106" rx="13" fill="#111827"/>
+            <rect x="68" y="156" width="48" height="128" rx="24" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.2"/>
+            <rect x="244" y="156" width="48" height="128" rx="24" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.2"/>`;
+          break;
+        case "bag":
+          shape = `
+            <path d="M144 86 C144 48, 216 48, 216 86" fill="none" stroke="url(#${gDark})" stroke-width="16" stroke-linecap="round"/>
+            <rect x="78" y="142" width="18" height="126" rx="9" fill="#1e293b"/>
+            <rect x="264" y="142" width="18" height="126" rx="9" fill="#1e293b"/>
+            <rect x="88" y="80" width="184" height="224" rx="46" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.4"/>
+            <rect x="108" y="150" width="144" height="132" rx="30" fill="url(#${gDark})" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+            <path d="M106 146 Q180 132 254 146" fill="none" stroke="#0f172a" stroke-width="5" stroke-dasharray="7 4"/>`;
+          break;
+        case "robot":
+          shape = `
+            <line x1="180" y1="42" x2="180" y2="82" stroke="${mat.stroke}" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="180" cy="36" r="10" fill="#22d3ee" stroke="#fff" stroke-width="2"/>
+            <rect x="96" y="80" width="168" height="114" rx="38" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.6"/>
+            <rect x="116" y="102" width="128" height="70" rx="22" fill="#060b16"/>
+            <circle cx="150" cy="137" r="14" fill="#22d3ee"/>
+            <circle cx="210" cy="137" r="14" fill="#22d3ee"/>
+            <rect x="116" y="204" width="128" height="92" rx="28" fill="url(#${gDark})" stroke="${mat.stroke}" stroke-width="2"/>
+            <rect x="74" y="218" width="32" height="58" rx="16" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="1.8"/>
+            <rect x="254" y="218" width="32" height="58" rx="16" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="1.8"/>`;
+          break;
+        case "camera_base":
+          shape = `
+            <rect x="116" y="96" width="52" height="22" rx="8" fill="url(#${gDark})" stroke="${mat.stroke}" stroke-width="1.8"/>
+            <rect x="64" y="114" width="232" height="154" rx="32" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.8"/>
+            <circle cx="180" cy="191" r="56" fill="#090f1d" stroke="${mat.stroke}" stroke-width="5"/>
+            <circle cx="180" cy="191" r="38" fill="#1e3a8a" stroke="#22d3ee" stroke-width="2"/>
+            <circle cx="180" cy="191" r="18" fill="#020617"/>
+            <circle cx="192" cy="179" r="6" fill="#fff" opacity="0.8"/>
+            <rect x="242" y="134" width="28" height="14" rx="6" fill="#22d3ee"/>`;
+          break;
+        case "tablet":
+          shape = `
+            <rect x="92" y="40" width="176" height="280" rx="28" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.8"/>
+            <rect x="106" y="54" width="148" height="252" rx="18" fill="#070d19" stroke="#334155" stroke-width="1.5"/>
+            <circle cx="180" cy="68" r="4" fill="#334155"/>
+            <path d="M114 64 L204 64 L114 196 Z" fill="#fff" opacity="0.08"/>
+            <rect x="156" y="294" width="48" height="4" rx="2" fill="#475569"/>`;
+          break;
+        case "hoverboard":
+          shape = `
+            <path d="M36 184 Q180 120 324 184 Q340 202 316 218 Q180 250 44 218 Q20 202 36 184 Z" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.8"/>
+            <path d="M58 186 Q180 138 302 186" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+            <ellipse cx="106" cy="236" rx="34" ry="12" fill="#22d3ee" opacity="0.35"/>
+            <ellipse cx="254" cy="236" rx="34" ry="12" fill="#a78bfa" opacity="0.35"/>
+            <rect x="128" y="172" width="104" height="28" rx="12" fill="#0f172a" stroke="${mat.stroke}" stroke-width="1.5"/>`;
+          break;
+        case "umbrella":
+          shape = `
+            <path d="M180 176 L180 278 C180 304, 140 304, 140 278" fill="none" stroke="url(#${gDark})" stroke-width="12" stroke-linecap="round"/>
+            <path d="M44 178 C54 78, 306 78, 316 178 Q270 156 226 178 Q180 156 134 178 Q90 156 44 178 Z" fill="url(#${gId})" stroke="${mat.stroke}" stroke-width="2.8"/>
+            <path d="M180 96 L134 176 M180 96 L226 176" stroke="${mat.stroke}" stroke-width="2.4" opacity="0.55"/>
+            <circle cx="180" cy="86" r="8" fill="#22d3ee"/>`;
+          break;
+      }
+      return `${defs}<g>${shape}</g>`;
+    }
+
+    function getPartSVG(partId, col) {
+      const c = col || "#22d3ee";
+      switch (partId) {
+        case "solar": return `<rect x="-30" y="-15" width="60" height="30" rx="6" fill="#0f294a" stroke="${c}" stroke-width="2.5"/><line x1="-10" y1="-15" x2="-10" y2="15" stroke="${c}" stroke-width="1.4"/><line x1="10" y1="-15" x2="10" y2="15" stroke="${c}" stroke-width="1.4"/><line x1="-30" y1="0" x2="30" y2="0" stroke="${c}" stroke-width="1.4"/>`;
+        case "battery": return `<rect x="-24" y="-13" width="44" height="26" rx="5" fill="#052e16" stroke="${c}" stroke-width="2.4"/><rect x="20" y="-6" width="6" height="12" rx="2" fill="${c}"/><rect x="-18" y="-7" width="9" height="14" rx="2" fill="${c}"/><rect x="-6" y="-7" width="9" height="14" rx="2" fill="${c}"/><rect x="6" y="-7" width="9" height="14" rx="2" fill="${c}" opacity="0.4"/>`;
+        case "usbc": return `<rect x="-22" y="-10" width="44" height="20" rx="10" fill="#1e293b" stroke="${c}" stroke-width="2.4"/><rect x="-13" y="-4" width="26" height="8" rx="4" fill="#020617"/><rect x="-9" y="-1.5" width="18" height="3" rx="1" fill="${c}"/>`;
+        case "sos": return `<circle cx="0" cy="0" r="19" fill="#0f172a" stroke="#fff" stroke-width="2"/><circle cx="0" cy="0" r="13" fill="${c}"/><text x="0" y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="900" font-family="Arial,sans-serif">SOS</text>`;
+        case "core": return `<circle cx="0" cy="0" r="20" fill="#061224" stroke="${c}" stroke-width="2.6"/><circle cx="0" cy="0" r="11" fill="${c}" opacity="0.45"/><circle cx="0" cy="0" r="5" fill="#fff"/>`;
+        case "plug": return `<rect x="-14" y="-8" width="28" height="20" rx="5" fill="${c}" stroke="#fff" stroke-width="1.6"/><line x1="-7" y1="-20" x2="-7" y2="-8" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/><line x1="7" y1="-20" x2="7" y2="-8" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/><line x1="0" y1="12" x2="0" y2="22" stroke="${c}" stroke-width="4"/>`;
+        case "coil": return `<circle cx="0" cy="0" r="20" fill="none" stroke="${c}" stroke-width="3.5" stroke-dasharray="6 3"/><circle cx="0" cy="0" r="11" fill="none" stroke="${c}" stroke-width="3"/><circle cx="0" cy="0" r="4" fill="${c}"/>`;
+        case "dial": return `<circle cx="0" cy="0" r="19" fill="#1e293b" stroke="${c}" stroke-width="3"/><line x1="0" y1="0" x2="0" y2="-13" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="0" r="4" fill="#fff"/>`;
+        case "switchbtn": return `<rect x="-24" y="-12" width="48" height="24" rx="12" fill="#0f172a" stroke="${c}" stroke-width="2.4"/><circle cx="11" cy="0" r="8" fill="${c}"/>`;
+        case "oled": return `<rect x="-32" y="-17" width="64" height="34" rx="8" fill="#050b16" stroke="${c}" stroke-width="2.4"/><rect x="-24" y="-9" width="48" height="18" rx="4" fill="#0b223d"/><circle cx="-13" cy="0" r="4" fill="${c}"/><rect x="-5" y="-4" width="24" height="3" rx="1.5" fill="${c}"/><rect x="-5" y="2" width="16" height="3" rx="1.5" fill="#fff" opacity="0.7"/>`;
+        case "holo": return `<polygon points="0,-24 -24,14 24,14" fill="${c}" opacity="0.22" stroke="${c}" stroke-width="2"/><rect x="-22" y="-10" width="44" height="18" rx="6" fill="#091020" stroke="${c}" stroke-width="2"/><text x="0" y="3" text-anchor="middle" fill="${c}" font-size="9.5" font-weight="900" font-family="Arial,sans-serif">3D</text>`;
+        case "camera": return `<rect x="-28" y="-14" width="56" height="28" rx="14" fill="#0f172a" stroke="${c}" stroke-width="2.4"/><circle cx="-12" cy="0" r="9" fill="#1e3a8a" stroke="${c}" stroke-width="1.5"/><circle cx="-12" cy="0" r="4" fill="#020617"/><circle cx="12" cy="0" r="9" fill="#1e3a8a" stroke="${c}" stroke-width="1.5"/><circle cx="12" cy="0" r="4" fill="#020617"/>`;
+        case "fingerprint": return `<rect x="-18" y="-21" width="36" height="42" rx="13" fill="#0f172a" stroke="${c}" stroke-width="2.2"/><path d="M-8,8 C-8,-9 8,-9 8,8 M-4,10 C-4,-4 4,-4 4,10 M0,-11 L0,11" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+        case "radar": return `<circle cx="0" cy="0" r="20" fill="#052e16" stroke="${c}" stroke-width="2.4"/><circle cx="0" cy="0" r="10" fill="none" stroke="${c}" stroke-width="1.2"/><line x1="0" y1="0" x2="14" y2="-10" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><circle cx="8" cy="-4" r="2.5" fill="#fff"/>`;
+        case "mic": return `<rect x="-11" y="-20" width="22" height="28" rx="11" fill="${c}" stroke="#fff" stroke-width="1.6"/><path d="M-15,-2 A15,15 0 0,0 15,-2" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="0" y1="13" x2="0" y2="21" stroke="${c}" stroke-width="3"/>`;
+        case "chip": return `<rect x="-16" y="-16" width="32" height="32" rx="6" fill="#0f172a" stroke="${c}" stroke-width="2.4"/><text x="0" y="4" text-anchor="middle" fill="${c}" font-size="11" font-weight="900" font-family="Arial,sans-serif">AI</text><path d="M-22,-8 h6 M-22,0 h6 M-22,8 h6 M16,-8 h6 M16,0 h6 M16,8 h6" stroke="${c}" stroke-width="2"/>`;
+        case "antenna": return `<line x1="0" y1="22" x2="0" y2="-9" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-13" r="6" fill="${c}" stroke="#fff" stroke-width="1.5"/><path d="M-12,-13 A12,12 0 0,1 -6,-23 M12,-13 A12,12 0 0,0 6,-23" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+        case "miniscreen": return `<rect x="-24" y="-15" width="48" height="30" rx="7" fill="#091020" stroke="${c}" stroke-width="2.4"/><line x1="-16" y1="-4" x2="16" y2="-4" stroke="${c}" stroke-width="3" stroke-linecap="round"/><line x1="-16" y1="5" x2="6" y2="5" stroke="#fff" stroke-width="2.5" opacity="0.7" stroke-linecap="round"/>`;
+        case "wing_r": return `<path d="M-32,12 C-20,-14 6,-22 34,-12 C18,-2 6,6 -8,14 Z" fill="${c}" fill-opacity="0.85" stroke="#fff" stroke-width="1.8"/>`;
+        case "wing_l": return `<path d="M32,12 C20,-14 -6,-22 -34,-12 C-18,-2 -6,6 8,14 Z" fill="${c}" fill-opacity="0.85" stroke="#fff" stroke-width="1.8"/>`;
+        case "thruster": return `<rect x="-13" y="-18" width="26" height="24" rx="7" fill="#1e293b" stroke="${c}" stroke-width="2.2"/><polygon points="-10,6 10,6 0,24" fill="${c}"/><polygon points="-5,6 5,6 0,16" fill="#fff"/>`;
+        case "propeller": return `<ellipse cx="-18" cy="0" rx="14" ry="5" fill="${c}" stroke="#fff" stroke-width="1"/><ellipse cx="18" cy="0" rx="14" ry="5" fill="${c}" stroke="#fff" stroke-width="1"/><circle cx="0" cy="0" r="6" fill="#0f172a" stroke="${c}" stroke-width="2"/>`;
+        case "wheel": return `<circle cx="0" cy="0" r="19" fill="#0f172a" stroke="${c}" stroke-width="5"/><circle cx="0" cy="0" r="8" fill="${c}"/><circle cx="0" cy="0" r="3" fill="#fff"/>`;
+        case "legs": return `<path d="M-22,-8 L-28,18 M22,-8 L28,18" stroke="${c}" stroke-width="6.5" stroke-linecap="round"/><rect x="-34" y="14" width="14" height="7" rx="3" fill="${c}"/><rect x="20" y="14" width="14" height="7" rx="3" fill="${c}"/><rect x="-24" y="-14" width="48" height="11" rx="5" fill="#1e293b" stroke="${c}" stroke-width="2"/>`;
+        case "fin": return `<polygon points="-16,18 0,-22 16,18" fill="${c}" fill-opacity="0.82" stroke="#fff" stroke-width="1.8"/>`;
+        case "hoverpad": return `<ellipse cx="0" cy="0" rx="28" ry="12" fill="#0f172a" stroke="${c}" stroke-width="3"/><ellipse cx="0" cy="0" rx="16" ry="5" fill="${c}" opacity="0.55"/>`;
+        case "booster": return `<rect x="-26" y="-9" width="38" height="18" rx="6" fill="#1e293b" stroke="${c}" stroke-width="2"/><polygon points="12,-7 30,0 12,7" fill="${c}"/>`;
+        case "shield": return `<path d="M0,-22 L20,-13 L18,6 C16,16 0,24 0,24 C0,24 -16,16 -18,6 L-20,-13 Z" fill="${c}" fill-opacity="0.3" stroke="${c}" stroke-width="2.6"/>`;
+        case "corner": return `<path d="M-22,20 L-22,-6 Q-22,-20 -8,-20 L22,-20 L22,-7 L-4,-7 Q-9,-7 -9,-2 L-9,20 Z" fill="${c}" stroke="#fff" stroke-width="1.6"/>`;
+        case "handle": return `<path d="M-26,12 C-26,-16 26,-16 26,12" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="M-26,12 C-26,-16 26,-16 26,12" fill="none" stroke="#fff" stroke-width="2" opacity="0.35" stroke-linecap="round"/>`;
+        case "strap": return `<rect x="-30" y="-9" width="60" height="18" rx="9" fill="${c}" stroke="#fff" stroke-width="1.6"/><line x1="-20" y1="0" x2="20" y2="0" stroke="#0f172a" stroke-width="3" stroke-dasharray="6 4"/>`;
+        case "vent": return `<rect x="-24" y="-14" width="48" height="28" rx="6" fill="#0f172a" stroke="${c}" stroke-width="2"/><line x1="-18" y1="-6" x2="18" y2="-6" stroke="${c}" stroke-width="3"/><line x1="-18" y1="0" x2="18" y2="0" stroke="${c}" stroke-width="3"/><line x1="-18" y1="6" x2="18" y2="6" stroke="${c}" stroke-width="3"/>`;
+        case "bumper": return `<rect x="-28" y="-10" width="56" height="20" rx="8" fill="${c}" stroke="#0f172a" stroke-width="2.5"/><path d="M-18,-10 L-8,10 M-2,-10 L8,10 M14,-10 L24,10" stroke="#0f172a" stroke-width="3"/>`;
+        case "clip": return `<rect x="-10" y="-22" width="20" height="44" rx="10" fill="none" stroke="${c}" stroke-width="5"/><line x1="-10" y1="0" x2="10" y2="0" stroke="${c}" stroke-width="3"/>`;
+        case "bolt": return `<polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" fill="${c}" stroke="#fff" stroke-width="1.6"/><circle cx="0" cy="0" r="6" fill="#0f172a"/>`;
+        case "lockarm": return `<rect x="-14" y="-4" width="28" height="22" rx="5" fill="${c}" stroke="#fff" stroke-width="1.6"/><path d="M-8,-4 V-12 A8,8 0 0,1 8,-12 V-4" fill="none" stroke="#fff" stroke-width="4"/>`;
+        case "rgb": return `<circle cx="0" cy="0" r="20" fill="none" stroke="${c}" stroke-width="6.5"/><circle cx="0" cy="0" r="20" fill="none" stroke="#fff" stroke-width="1.8" opacity="0.7"/>`;
+        case "ledstrip": return `<rect x="-32" y="-7" width="64" height="14" rx="7" fill="#0f172a" stroke="${c}" stroke-width="2"/><circle cx="-20" cy="0" r="3.5" fill="${c}"/><circle cx="-7" cy="0" r="3.5" fill="${c}"/><circle cx="7" cy="0" r="3.5" fill="${c}"/><circle cx="20" cy="0" r="3.5" fill="${c}"/>`;
+        case "laser": return `<circle cx="0" cy="0" r="17" fill="#0f172a" stroke="${c}" stroke-width="2.6"/><circle cx="0" cy="0" r="8" fill="${c}" opacity="0.8"/><circle cx="0" cy="0" r="3" fill="#fff"/>`;
+        case "sparkle": return `<path d="M0,-22 Q2,-2 22,0 Q2,2 0,22 Q-2,2 -22,0 Q-2,-2 0,-22 Z" fill="${c}" stroke="#fff" stroke-width="1.4"/>`;
+        case "glowwave": return `<path d="M-28,6 Q-14,-14 0,0 T28,-6" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M-28,12 Q-14,-8 0,6 T28,0" fill="none" stroke="#fff" stroke-width="1.8" opacity="0.6" stroke-linecap="round"/>`;
+        case "orb": return `<circle cx="0" cy="0" r="18" fill="${c}" opacity="0.35"/><circle cx="0" cy="0" r="11" fill="${c}"/><circle cx="-3" cy="-3" r="4" fill="#fff"/>`;
+        case "flash": return `<polygon points="2,-22 -14,2 0,2 -4,22 14,-2 0,-2" fill="${c}" stroke="#fff" stroke-width="1.4"/>`;
+        case "halo": return `<ellipse cx="0" cy="0" rx="28" ry="10" fill="none" stroke="${c}" stroke-width="5"/><ellipse cx="0" cy="0" rx="28" ry="10" fill="none" stroke="#fff" stroke-width="1.5" opacity="0.7"/>`;
+        case "pulse": return `<rect x="-28" y="-14" width="56" height="28" rx="8" fill="#06121e" stroke="${c}" stroke-width="2"/><polyline points="-22,0 -10,0 -4,-9 4,9 10,0 22,0" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        case "badge_star": return `<polygon points="0,-21 6,-7 21,-7 9,3 14,18 0,9 -14,18 -9,3 -21,-7 -6,-7" fill="${c}" stroke="#fff" stroke-width="1.6"/>`;
+        case "badge_bolt": return `<circle cx="0" cy="0" r="19" fill="#0f172a" stroke="${c}" stroke-width="2.4"/><polygon points="2,-12 -8,1 0,1 -2,12 8,-1 0,-1" fill="${c}"/>`;
+        case "badge_heart": return `<path d="M0,18 C-24,4 -24,-18 -8,-18 C-2,-18 0,-12 0,-12 C0,-12 2,-18 8,-18 C24,-18 24,4 0,18 Z" fill="${c}" stroke="#fff" stroke-width="1.6"/>`;
+        case "badge_crown": return `<polygon points="-20,14 -24,-10 -8,2 0,-14 8,2 24,-10 20,14" fill="${c}" stroke="#fff" stroke-width="1.6"/>`;
+        case "badge_pro": return `<rect x="-24" y="-12" width="48" height="24" rx="12" fill="${c}" stroke="#fff" stroke-width="1.8"/><text x="0" y="4.5" text-anchor="middle" fill="#04121e" font-size="12" font-weight="900" font-family="Arial,sans-serif">PRO</text>`;
+        case "badge_vip": return `<rect x="-24" y="-12" width="48" height="24" rx="12" fill="${c}" stroke="#fff" stroke-width="1.8"/><text x="0" y="4.5" text-anchor="middle" fill="#04121e" font-size="12" font-weight="900" font-family="Arial,sans-serif">VIP</text>`;
+        case "badge_ai": return `<circle cx="0" cy="0" r="19" fill="${c}" stroke="#fff" stroke-width="1.8"/><text x="0" y="4.5" text-anchor="middle" fill="#04121e" font-size="13" font-weight="900" font-family="Arial,sans-serif">AI</text>`;
+        case "badge_eco": return `<circle cx="0" cy="0" r="19" fill="#052e16" stroke="${c}" stroke-width="2.4"/><path d="M-8,10 C-8,-6 10,-12 10,-12 C10,-12 12,8 -8,10 Z" fill="${c}"/>`;
+        case "badge_2050": return `<rect x="-28" y="-12" width="56" height="24" rx="12" fill="#0f172a" stroke="${c}" stroke-width="2.2"/><text x="0" y="4.5" text-anchor="middle" fill="${c}" font-size="11.5" font-weight="900" font-family="Arial,sans-serif">2050</text>`;
+        default: return "";
+      }
+    }
+
+    function buildFullProductSVG(uidPrefix, interactive = false) {
+      const baseInner = getBaseSVGInner(state.baseId, state.materialId, uidPrefix);
+      const partsMarkup = state.placedParts.map(p => {
+        const isSel = interactive && p.uid === state.selectedUid;
+        const overlay = isSel
+          ? `<rect x="-38" y="-30" width="76" height="60" rx="12" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-dasharray="6 4"/>
+             <circle class="resize-handle" data-uid="${p.uid}" cx="38" cy="30" r="11" fill="#22d3ee" stroke="#04121e" stroke-width="2.4"/>
+             <text x="38" y="34" text-anchor="middle" fill="#04121e" font-size="12" font-weight="900" pointer-events="none">⤢</text>`
+          : "";
+        return `
+          <g class="${interactive ? "placed-part-group" : ""}"
+             data-uid="${p.uid}"
+             transform="translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)}) rotate(${p.rot}) scale(${p.scale.toFixed(2)})">
+            ${getPartSVG(p.partId, p.color)}
+            ${overlay}
+          </g>`;
+      }).join("");
+      return `<svg viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">${baseInner}${partsMarkup}</svg>`;
+    }
+
+    // ====== 8. Step 2: Workbench & Inspector ======
+    function renderWorkbench() {
+      const tr = t();
+      const baseObj = BASES.find(b => b.id === state.baseId);
+      const matObj = MATERIALS.find(m => m.id === state.materialId);
+      document.getElementById("stageBadge").textContent = `${lbl(baseObj)} • ${lbl(matObj)}`;
+      document.getElementById("stageCount").textContent = tr.partsCount(state.placedParts.length);
+
+      const svgEl = document.getElementById("workbenchSVG");
+      svgEl.innerHTML = buildFullProductSVG("wb", true).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+
+      document.getElementById("baseGrid").innerHTML = BASES.map(b => `
+        <button type="button" class="base-btn ${state.baseId === b.id ? "active" : ""}" onclick="selectBase('${b.id}')">
+          <svg viewBox="0 0 360 360">${getBaseSVGInner(b.id, state.materialId, "th_" + b.id)}</svg>
+          <span>${lbl(b)}</span>
+        </button>`).join("");
+
+      document.getElementById("matGrid").innerHTML = MATERIALS.map(m => `
+        <button type="button" class="mat-btn ${state.materialId === m.id ? "active" : ""}" onclick="selectMaterial('${m.id}')">
+          <span class="mat-swatch" style="background:${m.swatch};"></span>
+          <span>${lbl(m)}</span>
+        </button>`).join("");
+
+      document.getElementById("partsTabs").innerHTML = PART_TABS.map(tab => `
+        <button type="button" class="ptab-btn ${state.activePartsTab === tab.id ? "active" : ""}" onclick="switchPartsTab('${tab.id}')">${lbl(tab)}</button>`).join("");
+
+      const list = PARTS_CATALOG.filter(p => p.tab === state.activePartsTab);
+      document.getElementById("partsGrid").innerHTML = list.map(p => `
+        <button type="button" class="part-add-btn" onclick="addPart('${p.id}')">
+          <span class="part-thumb"><svg viewBox="-38 -28 76 56">${getPartSVG(p.id, p.defaultColor)}</svg></span>
+          <span>${lbl(p)}</span>
+        </button>`).join("");
+
+      renderInspector();
+    }
+
+    function applyMagicCombo() {
+      const combos = [
+        [
+          { partId: "wing_l", x: 58, y: 170, scale: 1.05, rot: -6, color: "#22d3ee" },
+          { partId: "wing_r", x: 302, y: 170, scale: 1.05, rot: 6, color: "#22d3ee" },
+          { partId: "holo", x: 180, y: 66, scale: 1.0, rot: 0, color: "#a78bfa" },
+          { partId: "rgb", x: 180, y: 180, scale: 1.15, rot: 0, color: "#f472b6" },
+          { partId: "badge_2050", x: 180, y: 298, scale: 0.9, rot: 0, color: "#fbbf24" }
+        ],
+        [
+          { partId: "solar", x: 180, y: 58, scale: 0.95, rot: 0, color: "#38bdf8" },
+          { partId: "camera", x: 180, y: 138, scale: 0.95, rot: 0, color: "#22d3ee" },
+          { partId: "thruster", x: 112, y: 288, scale: 0.9, rot: 12, color: "#fb923c" },
+          { partId: "thruster", x: 248, y: 288, scale: 0.9, rot: -12, color: "#fb923c" },
+          { partId: "badge_pro", x: 274, y: 92, scale: 0.85, rot: 12, color: "#34d399" }
+        ],
+        [
+          { partId: "halo", x: 180, y: 46, scale: 1.1, rot: 0, color: "#fbbf24" },
+          { partId: "sparkle", x: 74, y: 84, scale: 0.85, rot: 0, color: "#f472b6" },
+          { partId: "sparkle", x: 288, y: 94, scale: 0.75, rot: 15, color: "#22d3ee" },
+          { partId: "oled", x: 180, y: 182, scale: 1.0, rot: 0, color: "#34d399" },
+          { partId: "ledstrip", x: 180, y: 286, scale: 1.0, rot: 0, color: "#a78bfa" }
+        ]
+      ];
+      const pick = combos[Math.floor(Math.random() * combos.length)];
+      state.placedParts = pick.map(item => ({ ...item, uid: state.nextUid++ }));
+      state.selectedUid = state.placedParts[state.placedParts.length - 1].uid;
+      renderWorkbench();
+      showToast(t().magicToast);
+    }
+
+    function renderInspector() {
+      const tr = t();
+      const box = document.getElementById("partInspector");
+      const sel = state.placedParts.find(p => p.uid === state.selectedUid);
+      if (!sel) {
+        box.innerHTML = `<div class="inspector-empty">${tr.inspEmpty}</div>`;
+        return;
+      }
+      const swatches = PART_COLORS.map(c => `
+        <button type="button" class="p-swatch ${sel.color === c.hex ? "active" : ""}" style="background:${c.hex};" title="${lbl(c)}" onclick="setSelectedColor('${c.hex}')"></button>
+      `).join("");
+
+      box.innerHTML = `
+        <div class="insp-row">
+          <span class="insp-label">${tr.partColor}</span>
+          <div class="swatch-row">${swatches}</div>
+        </div>
+        <div class="insp-row">
+          <span class="insp-label">${tr.manualSize}</span>
+          <div class="slider-wrap">
+            <input type="range" min="0.3" max="2.5" step="0.05" value="${sel.scale.toFixed(2)}" oninput="setSelectedScale(this.value)" />
+            <span class="slider-val" id="scaleVal">${sel.scale.toFixed(2)}x</span>
+          </div>
+        </div>
+        <div class="insp-row">
+          <span class="insp-label">${tr.manualRot}</span>
+          <div class="slider-wrap">
+            <input type="range" min="-180" max="180" step="1" value="${sel.rot}" oninput="setSelectedRot(this.value)" />
+            <span class="slider-val" id="rotVal">${sel.rot}°</span>
+          </div>
+        </div>
+        <div class="action-btns">
+          <button type="button" class="tb-btn" onclick="duplicateSelected()">${tr.dup}</button>
+          <button type="button" class="tb-btn" onclick="bringForward()">${tr.fwd}</button>
+          <button type="button" class="tb-btn" onclick="sendBackward()">${tr.bwd}</button>
+          <button type="button" class="tb-btn danger" onclick="deleteSelected()">${tr.del}</button>
+          <button type="button" class="tb-btn danger" onclick="clearAllParts()">${tr.clearAll}</button>
+        </div>`;
+    }
+
+    function selectBase(id) {
+      state.baseId = id;
+      document.getElementById("reelVal-0").textContent = lbl(BASES.find(x => x.id === id));
+      renderWorkbench();
+    }
+    function selectMaterial(id) { state.materialId = id; renderWorkbench(); }
+    function switchPartsTab(tab) { state.activePartsTab = tab; renderWorkbench(); }
+
+    function addPart(partId) {
+      const def = PARTS_CATALOG.find(p => p.id === partId);
+      const offset = (state.placedParts.length % 5) * 14 - 28;
+      const item = {
+        uid: state.nextUid++,
+        partId,
+        x: 180 + offset,
+        y: 180 + (state.placedParts.length % 3) * 16 - 16,
+        scale: 1,
+        rot: 0,
+        color: def ? def.defaultColor : "#22d3ee"
+      };
+      state.placedParts.push(item);
+      state.selectedUid = item.uid;
+      renderWorkbench();
+    }
+
+    function setSelectedColor(hex) {
+      const sel = state.placedParts.find(p => p.uid === state.selectedUid);
+      if (!sel) return;
+      sel.color = hex;
+      renderWorkbench();
+    }
+
+    function setSelectedScale(val) {
+      const sel = state.placedParts.find(p => p.uid === state.selectedUid);
+      if (!sel) return;
+      sel.scale = Number(val);
+      const g = document.querySelector(`.placed-part-group[data-uid="${sel.uid}"]`);
+      if (g) g.setAttribute("transform", `translate(${sel.x.toFixed(1)}, ${sel.y.toFixed(1)}) rotate(${sel.rot}) scale(${sel.scale.toFixed(2)})`);
+      const lblEl = document.getElementById("scaleVal");
+      if (lblEl) lblEl.textContent = `${sel.scale.toFixed(2)}x`;
+    }
+
+    function setSelectedRot(val) {
+      const sel = state.placedParts.find(p => p.uid === state.selectedUid);
+      if (!sel) return;
+      sel.rot = Number(val);
+      const g = document.querySelector(`.placed-part-group[data-uid="${sel.uid}"]`);
+      if (g) g.setAttribute("transform", `translate(${sel.x.toFixed(1)}, ${sel.y.toFixed(1)}) rotate(${sel.rot}) scale(${sel.scale.toFixed(2)})`);
+      const lblEl = document.getElementById("rotVal");
+      if (lblEl) lblEl.textContent = `${sel.rot}°`;
+    }
+
+    function duplicateSelected() {
+      const sel = state.placedParts.find(p => p.uid === state.selectedUid);
+      if (!sel) return;
+      const copy = { ...sel, uid: state.nextUid++, x: Math.min(325, sel.x + 22), y: Math.min(325, sel.y + 22) };
+      state.placedParts.push(copy);
+      state.selectedUid = copy.uid;
+      renderWorkbench();
+    }
+
+    function bringForward() {
+      const idx = state.placedParts.findIndex(p => p.uid === state.selectedUid);
+      if (idx < 0 || idx === state.placedParts.length - 1) return;
+      const [item] = state.placedParts.splice(idx, 1);
+      state.placedParts.splice(idx + 1, 0, item);
+      renderWorkbench();
+    }
+
+    function sendBackward() {
+      const idx = state.placedParts.findIndex(p => p.uid === state.selectedUid);
+      if (idx <= 0) return;
+      const [item] = state.placedParts.splice(idx, 1);
+      state.placedParts.splice(idx - 1, 0, item);
+      renderWorkbench();
+    }
+
+    function deleteSelected() {
+      state.placedParts = state.placedParts.filter(p => p.uid !== state.selectedUid);
+      state.selectedUid = null;
+      renderWorkbench();
+    }
+
+    function clearAllParts() {
+      state.placedParts = [];
+      state.selectedUid = null;
+      renderWorkbench();
+      showToast(t().clearToast);
+    }
+
+    // ====== 9. Pointer Events: Free Drag & Corner Resize ======
+    (function setupInteractions() {
+      const svg = document.getElementById("workbenchSVG");
+      let mode = null, offsetX = 0, offsetY = 0;
+
+      function clientToSVG(clientX, clientY) {
+        const pt = svg.createSVGPoint();
+        pt.x = clientX; pt.y = clientY;
+        const ctm = svg.getScreenCTM();
+        return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 180, y: 180 };
+      }
+
+      svg.addEventListener("pointerdown", e => {
+        const handle = e.target.closest(".resize-handle");
+        if (handle) {
+          e.preventDefault(); e.stopPropagation();
+          state.selectedUid = Number(handle.dataset.uid);
+          mode = "resize";
+          svg.setPointerCapture(e.pointerId);
+          return;
+        }
+        const group = e.target.closest(".placed-part-group");
+        if (!group) {
+          state.selectedUid = null;
+          renderWorkbench();
+          return;
+        }
+        e.preventDefault();
+        const uid = Number(group.dataset.uid);
+        state.selectedUid = uid;
+        const part = state.placedParts.find(p => p.uid === uid);
+        if (!part) return;
+        const pos = clientToSVG(e.clientX, e.clientY);
+        offsetX = part.x - pos.x; offsetY = part.y - pos.y;
+        mode = "drag";
+        svg.setPointerCapture(e.pointerId);
+        renderWorkbench();
+      });
+
+      svg.addEventListener("pointermove", e => {
+        if (!mode || !state.selectedUid) return;
+        e.preventDefault();
+        const part = state.placedParts.find(p => p.uid === state.selectedUid);
+        if (!part) return;
+        const pos = clientToSVG(e.clientX, e.clientY);
+        if (mode === "drag") {
+          part.x = Math.max(20, Math.min(340, pos.x + offsetX));
+          part.y = Math.max(20, Math.min(340, pos.y + offsetY));
+        } else if (mode === "resize") {
+          const dist = Math.hypot(pos.x - part.x, pos.y - part.y);
+          part.scale = Math.max(0.3, Math.min(2.5, dist / 48));
+          const lblEl = document.getElementById("scaleVal");
+          if (lblEl) lblEl.textContent = `${part.scale.toFixed(2)}x`;
+          const slider = document.querySelector('#partInspector input[type="range"]');
+          if (slider) slider.value = part.scale.toFixed(2);
+        }
+        const g = svg.querySelector(`.placed-part-group[data-uid="${part.uid}"]`);
+        if (g) g.setAttribute("transform", `translate(${part.x.toFixed(1)}, ${part.y.toFixed(1)}) rotate(${part.rot}) scale(${part.scale.toFixed(2)})`);
+      });
+
+      const endPtr = e => {
+        if (mode) {
+          mode = null;
+          try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      };
+      svg.addEventListener("pointerup", endPtr);
+      svg.addEventListener("pointercancel", endPtr);
+    })();
+
+    // ====== 10. Step 3: 3D Packaging ======
+    function renderPresets() {
+      document.getElementById("presetsGrid").innerHTML = BOX_PRESETS.map(p => `
+        <button type="button" class="preset-btn ${state.presetId === p.id ? "active" : ""}" onclick="selectPreset('${p.id}')">
+          <span class="preset-dot" style="background:${p.swatch};"></span>
+          <span>${lbl(p)}</span>
+        </button>`).join("");
+
+      document.getElementById("windowStylesGrid").innerHTML = WINDOW_STYLES.map(w => `
+        <button type="button" class="preset-btn ${state.windowStyle === w.id ? "active" : ""}" onclick="selectWindowStyle('${w.id}')">
+          <span>${lbl(w)}</span>
+        </button>`).join("");
+
+      document.getElementById("boxAccentRow").innerHTML = BOX_ACCENTS.map(a => `
+        <button type="button" class="p-swatch ${state.boxAccent === a.hex ? "active" : ""}" style="background:${a.hex};" title="${lbl(a)}" onclick="selectBoxAccent('${a.hex}')"></button>`).join("");
+
+      document.getElementById("stickersGrid").innerHTML = STICKERS.map(s => `
+        <button type="button" class="chip-btn ${state.activeStickers.includes(s.id) ? "active" : ""}" onclick="toggleSticker('${s.id}')">${lbl(s)}</button>`).join("");
+
+      document.getElementById("fontStylesGrid").innerHTML = FONT_STYLES.map(f => `
+        <button type="button" class="preset-btn ${state.boxFont === f.id ? "active" : ""}" style="justify-content:center;" onclick="selectBoxFont('${f.id}')">${lbl(f)}</button>`).join("");
+
+      document.getElementById("contentsGrid").innerHTML = BOX_CONTENTS_OPTIONS.map(item => `
+        <button type="button" class="chip-btn ${state.boxContents.includes(item.id) ? "active" : ""}" onclick="toggleContentItem('${item.id}')">${lbl(item)}</button>`).join("");
+    }
+
+    function selectPreset(id) { state.presetId = id; updatePackaging(); }
+    function selectWindowStyle(id) { state.windowStyle = id; updatePackaging(); }
+    function selectBoxAccent(hex) { state.boxAccent = hex; updatePackaging(); }
+    function selectBoxFont(id) { state.boxFont = id; updatePackaging(); }
+
+    function toggleSticker(id) {
+      const i = state.activeStickers.indexOf(id);
+      if (i > -1) state.activeStickers.splice(i, 1);
+      else state.activeStickers.push(id);
+      updatePackaging();
+    }
+
+    function toggleContentItem(id) {
+      const i = state.boxContents.indexOf(id);
+      if (i > -1) state.boxContents.splice(i, 1);
+      else state.boxContents.push(id);
+      updatePackaging();
+    }
+
+    function setBoxView(v) {
+      state.boxView = v;
+      document.getElementById("box3d").classList.toggle("view-side", v === "side");
+      document.getElementById("viewFrontBtn").classList.toggle("active", v === "front");
+      document.getElementById("viewSideBtn").classList.toggle("active", v === "side");
+    }
+
+    function updatePackaging() {
+      renderPresets();
+      const tr = t();
+      const preset = BOX_PRESETS.find(p => p.id === state.presetId) || BOX_PRESETS[2];
+      const base = BASES.find(b => b.id === state.baseId);
+      const mat = MATERIALS.find(m => m.id === state.materialId);
+      const techStr = lbl(TECHS[state.techIdx]);
+      const magicStr = lbl(MAGICS[state.magicIdx]);
+      const name = document.getElementById("prodNameInput").value.trim() || `${lbl(base)} ${tr.futureSuffix}`;
+      const ver = document.getElementById("versionInput").value.trim() || "V1.0";
+      const inventor = document.getElementById("inventorInput").value.trim() || tr.defaultInv;
+      const desc = document.getElementById("shortDescInput").value.trim() || `${techStr} • ${magicStr}`;
+
+      const front = document.getElementById("boxFront");
+      front.style.background = preset.bg;
+      front.style.color = preset.text;
+      front.style.borderColor = state.boxAccent;
+      document.getElementById("boxAccentRibbon").style.background = state.boxAccent;
+      document.getElementById("sideAccentBar").style.background = state.boxAccent;
+      document.getElementById("boxSide").style.background = preset.side;
+      document.getElementById("boxSide").style.color = preset.text;
+      document.getElementById("boxTop").style.background = preset.side;
+
+      const badge = document.getElementById("boxBadge");
+      badge.style.background = state.boxAccent;
+      badge.style.color = (state.boxAccent === "#0f172a" || state.boxAccent === "#ef4444" || state.boxAccent === "#ec4899") ? "#fff" : "#04121e";
+      badge.textContent = ver;
+
+      const nameEl = document.getElementById("boxName");
+      nameEl.textContent = name;
+      nameEl.className = `box-name font-${state.boxFont}`;
+
+      document.getElementById("boxSideName").textContent = name;
+      document.getElementById("boxSideVer").textContent = ver;
+      document.getElementById("boxDesc").textContent = desc;
+      document.getElementById("boxInv").textContent = `${tr.invPrefix} ${inventor}`;
+
+      document.getElementById("sideSpecsList").innerHTML = `
+        <div>${lbl(base)}</div>
+        <div>${lbl(mat)}</div>
+        <div>${state.placedParts.length} ${state.lang === "en" ? "pcs" : "قطع"}</div>`;
+      const qrPattern = [1,1,1,0,1, 1,0,1,1,0, 1,1,0,1,1, 0,1,1,0,1, 1,0,1,1,1];
+      document.getElementById("sideQrGrid").innerHTML = qrPattern.map(on => `<span class="qr-cell ${on ? "on" : ""}"></span>`).join("");
+
+      const win = document.getElementById("boxWindow");
+      win.className = `box-window win-${state.windowStyle}`;
+      win.innerHTML = buildFullProductSVG("box", false);
+
+      document.getElementById("boxStickers").innerHTML = state.activeStickers.map(sid => {
+        const s = STICKERS.find(x => x.id === sid);
+        return s ? `<span class="box-sticker-pill" style="background:${s.bg};">${lbl(s)}</span>` : "";
+      }).join("");
+
+      const selectedContents = state.boxContents
+        .map(id => BOX_CONTENTS_OPTIONS.find(c => c.id === id))
+        .filter(Boolean)
+        .map(lbl);
+      document.getElementById("boxContentsRow").textContent = selectedContents.length
+        ? `${tr.inBoxPrefix} ${selectedContents.join(" • ")}`
+        : tr.inBoxNone;
+    }
+
+    // ====== 11. Local High-Res PNG Export ======
+    function exportBoxPNG() {
+      const tr = t();
+      const W = 1280, H = 840;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const preset = BOX_PRESETS.find(p => p.id === state.presetId) || BOX_PRESETS[2];
+      const base = BASES.find(b => b.id === state.baseId);
+      const mat = MATERIALS.find(m => m.id === state.materialId);
+      const techStr = lbl(TECHS[state.techIdx]);
+      const magicStr = lbl(MAGICS[state.magicIdx]);
+      const name = document.getElementById("prodNameInput").value.trim() || `${lbl(base)} ${tr.futureSuffix}`;
+      const ver = document.getElementById("versionInput").value.trim() || "V1.0";
+      const inventor = document.getElementById("inventorInput").value.trim() || tr.defaultInv;
+      const desc = document.getElementById("shortDescInput").value.trim() || `${techStr} • ${magicStr}`;
+      const fontStack = state.boxFont === "classic"
+        ? "Georgia, 'Times New Roman', serif"
+        : state.boxFont === "tech"
+          ? "'Courier New', monospace"
+          : "Tahoma, Arial, sans-serif";
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#05070f"); bg.addColorStop(1, "#111827");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = state.boxAccent; ctx.lineWidth = 4;
+      roundRect(ctx, 26, 26, W - 52, H - 52, 32); ctx.stroke();
+
+      const bx = 86, by = 84, bw = 434, bh = 672;
+      ctx.fillStyle = "rgba(0,0,0,0.48)"; roundRect(ctx, bx + 26, by + 22, bw, bh, 22); ctx.fill();
+      ctx.fillStyle = preset.side; roundRect(ctx, bx + bw - 14, by + 14, 52, bh - 14, 12); ctx.fill();
+      ctx.fillStyle = state.boxAccent; ctx.fillRect(bx + bw - 8, by + 14, 46, 8);
+      ctx.fillStyle = "#fff"; ctx.fillRect(bx + bw + 4, by + bh - 68, 28, 28);
+      ctx.fillStyle = "#111"; ctx.fillRect(bx + bw + 7, by + bh - 65, 8, 8); ctx.fillRect(bx + bw + 21, by + bh - 65, 8, 8); ctx.fillRect(bx + bw + 7, by + bh - 51, 8, 8);
+
+      const bGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+      bGrad.addColorStop(0, preset.c1); bGrad.addColorStop(1, preset.c2);
+      ctx.fillStyle = bGrad; roundRect(ctx, bx, by, bw, bh, 22); ctx.fill();
+      ctx.strokeStyle = state.boxAccent; ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.fillStyle = state.boxAccent; roundRect(ctx, bx + 2, by + 2, bw - 4, 10, 4); ctx.fill();
+
+      ctx.fillStyle = state.boxAccent; roundRect(ctx, bx + bw - 118, by + 28, 92, 28, 14); ctx.fill();
+      ctx.fillStyle = (state.boxAccent === "#0f172a" || state.boxAccent === "#ef4444" || state.boxAccent === "#ec4899") ? "#fff" : "#04121e";
+      ctx.font = "bold 14px Tahoma, Arial, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(ver, bx + bw - 72, by + 47);
+
+      ctx.fillStyle = preset.text; ctx.textAlign = "left"; ctx.font = "bold 14px Tahoma, Arial, sans-serif";
+      ctx.fillText(tr.labTxt, bx + 26, by + 47);
+
+      ctx.textAlign = "center"; ctx.font = `bold 32px ${fontStack}`;
+      ctx.fillText(name, bx + bw / 2, by + 106);
+      ctx.font = "bold 14px Tahoma, Arial, sans-serif";
+      ctx.fillText(desc, bx + bw / 2, by + 136);
+
+      if (state.windowStyle === "rect") {
+        ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 2;
+        roundRect(ctx, bx + 42, by + 160, bw - 84, 300, 22); ctx.fill(); ctx.stroke();
+      } else if (state.windowStyle === "oval") {
+        ctx.fillStyle = "rgba(255,255,255,0.14)"; ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(bx + bw / 2, by + 310, 142, 148, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (state.windowStyle === "pano") {
+        ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(bx + 2, by + 162, bw - 4, 296);
+        ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx + 2, by + 162); ctx.lineTo(bx + bw - 2, by + 162); ctx.moveTo(bx + 2, by + 458); ctx.lineTo(bx + bw - 2, by + 458); ctx.stroke();
+      } else {
+        ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]); roundRect(ctx, bx + 42, by + 160, bw - 84, 300, 16); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      const activeSt = state.activeStickers.map(sid => STICKERS.find(s => s.id === sid)).filter(Boolean);
+      if (activeSt.length) {
+        const pillW = 92, gap = 6;
+        const maxPerRow = Math.min(activeSt.length, 4);
+        const startX = bx + (bw - (maxPerRow * pillW + (maxPerRow - 1) * gap)) / 2;
+        activeSt.slice(0, 4).forEach((s, i) => {
+          ctx.fillStyle = s.bg;
+          roundRect(ctx, startX + i * (pillW + gap), by + 478, pillW, 24, 12); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "bold 10.5px Tahoma, Arial, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(lbl(s), startX + i * (pillW + gap) + pillW / 2, by + 494);
+        });
+      }
+
+      const selectedContents = state.boxContents
+        .map(id => BOX_CONTENTS_OPTIONS.find(c => c.id === id))
+        .filter(Boolean)
+        .map(lbl);
+      const contentsTxt = selectedContents.length ? `${tr.inBoxPrefix} ${selectedContents.join(" • ")}` : tr.inBoxNone;
+
+      ctx.fillStyle = preset.text; ctx.textAlign = "center"; ctx.font = "bold 13px Tahoma, Arial, sans-serif";
+      ctx.fillText(contentsTxt, bx + bw / 2, by + 542);
+
+      ctx.fillStyle = preset.text; ctx.textAlign = "left"; ctx.font = "bold 15px Tahoma, Arial, sans-serif";
+      ctx.fillText(`${tr.invPrefix} ${inventor}`, bx + 26, by + bh - 34);
+      ctx.fillStyle = "#fff"; ctx.fillRect(bx + bw - 112, by + bh - 56, 86, 30);
+      ctx.fillStyle = "#111";
+      [4,2,5,2,3,2,6,2,3,4,2,5].forEach((w, idx) => ctx.fillRect(bx + bw - 106 + idx * 6.2, by + bh - 52, w * 0.65, 22));
+
+      const isAr = state.lang === "ar";
+      const rx = isAr ? W - 76 : 600;
+      ctx.textAlign = isAr ? "right" : "left";
+      ctx.fillStyle = state.boxAccent; ctx.font = "bold 20px Tahoma, Arial, sans-serif";
+      ctx.fillText(`${tr.pngBadge} • ${ver}`, rx, 130);
+      ctx.fillStyle = "#fff"; ctx.font = `bold 48px ${fontStack}`;
+      ctx.fillText(name, rx, 200);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "bold 24px Tahoma, Arial, sans-serif";
+      ctx.fillText(`${tr.invPrefix} ${inventor}`, rx, 248);
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "22px Tahoma, Arial, sans-serif";
+      ctx.fillText(desc, rx, 302);
+
+      [
+        `${tr.pngBase}: ${lbl(base)}  |  ${tr.pngMat}: ${lbl(mat)}`,
+        `${tr.pngTheme}: ${lbl(preset)}`,
+        `${tr.pngTech}: ${techStr}`,
+        `${tr.pngMagic}: ${magicStr}`,
+        `${tr.pngParts}: ${state.placedParts.length}`,
+        `${tr.pngContents}: ${selectedContents.length ? selectedContents.join(", ") : "-"}`
+      ].forEach((line, i) => {
+        const y = 374 + i * 52;
+        const boxX = isAr ? rx - 600 : rx;
+        ctx.fillStyle = "rgba(255,255,255,0.06)"; roundRect(ctx, boxX, y - 34, 600, 42, 12); ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "bold 20px Tahoma, Arial, sans-serif";
+        ctx.fillText(line, isAr ? rx - 18 : rx + 18, y - 5);
+      });
+
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([buildFullProductSVG("export", false)], { type: "image/svg+xml;charset=utf-8" }));
+      img.onload = () => {
+        ctx.drawImage(img, bx + 62, by + 172, bw - 124, 276);
+        URL.revokeObjectURL(url);
+        const a = document.createElement("a");
+        a.download = "innovation-lab-box.png";
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showToast(tr.saveToast);
+      };
+      img.src = url;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    function resetAll() {
+      state.locked = [false, false, false];
+      [0, 1, 2].forEach(i => {
+        const card = document.getElementById(`reel-${i}`);
+        card.classList.remove("locked");
+        card.querySelector(".lock-icon").textContent = "🔓";
+        card.querySelector(".lock-text").textContent = t().lock;
+      });
+      state.placedParts = [];
+      state.selectedUid = null;
+      state.materialId = "pearl";
+      state.presetId = "neon";
+      state.windowStyle = "rect";
+      state.boxAccent = "#22d3ee";
+      state.activeStickers = ["new", "certified"];
+      state.boxFont = "modern";
+      state.boxContents = ["charger", "guide", "warranty"];
+      setBoxView("front");
+      document.getElementById("prodNameInput").value = "";
+      document.getElementById("versionInput").value = "V1.0";
+      document.getElementById("inventorInput").value = "";
+      document.getElementById("shortDescInput").value = "";
+      goStep(1);
+      showToast(t().resetToast);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // Boot in English (LTR)
+    applyLanguage();
+  </script>
+</body>
+</html>
